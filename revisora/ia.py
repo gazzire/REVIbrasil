@@ -118,6 +118,41 @@ def comparar(antigo, novo):
     return trocas
 
 
+HUMANIZAR = (
+    "Você é um editor de português do Brasil. Receberá um parágrafo de um livro que soa artificial e a lista dos vícios apontados. "
+    "Reescreva só o que for preciso para soar natural e direto, mantendo a voz do autor. "
+    "Não acrescente nem retire informação, não invente exemplo, não mude nomes, números, negações, certeza ou dúvida. "
+    "Não mexa em fala de personagem nem em citação. Responda só com JSON: {\"texto\": \"...\"}"
+)
+
+
+def _nomes(s):
+    """Palavras com maiúscula no meio da frase: nomes que têm de continuar no texto."""
+    return set(re.findall(r"(?<=[\w,;] )[A-ZÀ-Ý][\wà-ÿ-]+", s))
+
+
+def confiavel(antigo, novo):
+    """A reescrita não pode mexer em número, negação, nome ou fala, nem encolher ou inchar o parágrafo."""
+    return bool(novo and novo != antigo and _fatos(antigo) == _fatos(novo)
+                and all(n in novo for n in _nomes(antigo))
+                and all(antigo.count(s) == novo.count(s) for s in "—“”\"")
+                and .5 <= len(novo) / len(antigo) <= 1.3)
+
+
+def humanizar(texto, vicios):
+    """Reescrita mais natural do parágrafo, ou None se não der para confiar."""
+    resposta = _pedir("/api/chat", {
+        "model": modelo(), "stream": False, "format": "json", "think": False, "keep_alive": "10m",
+        "options": {"temperature": .3, "num_predict": 300 + len(texto)},
+        "messages": [{"role": "system", "content": HUMANIZAR},
+                     {"role": "user", "content": f"Vícios: {'; '.join(vicios)}\n\nParágrafo: {texto}"}]})
+    try:
+        novo = json.loads(resposta["message"]["content"])["texto"].strip()
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return novo if confiavel(texto, novo) else None
+
+
 def revisar(texto):
     resposta = _pedir("/api/chat", {
         "model": modelo(), "stream": False, "format": "json", "think": False, "keep_alive": "10m",

@@ -111,6 +111,14 @@ class Api:
         return True
 
     @seguro
+    def a_humanizar(self, ident):
+        return nucleo.a_humanizar(ident)
+
+    @seguro
+    def humanizar(self, ident, par):
+        return nucleo.humanizar(ident, int(par))
+
+    @seguro
     def exportar(self, ident, formatos):
         escolha = self._janela.create_file_dialog(webview.FileDialog.FOLDER)
         if not escolha:

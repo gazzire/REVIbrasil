@@ -17,7 +17,8 @@ from .windows import converter_word
 FORMATOS = (".doc", ".docx", ".pdf", ".indd", ".idml")
 
 VAZIO = {"decisoes": {}, "ignorados": [], "dicionario": [], "desativadas": [], "instrucoes": ""}
-SEM_APRENDIZADO = {"frase_longa", "sem_ponto", "nome"}
+SEM_APRENDIZADO = {"frase_longa", "sem_ponto", "nome", "humanizar"}
+FAMILIAS_VICIO = {"Vício de escrita", "Originalidade", "Concisão"}
 
 
 def raiz_dados():
@@ -137,6 +138,35 @@ def revisar_ia(ident, par):
         _salvar(d / "ia.json", feitos)
 
 
+def a_humanizar(ident):
+    """Parágrafos com vício de escrita em aberto que ainda não têm reescrita pedida."""
+    feitos = _ler_json(pasta(ident) / "humano.json", {})
+    return sorted({a["par"] for a in analisar(ident)["achados"]
+                   if a["familia"] in FAMILIAS_VICIO and a["status"] == "aberto" and str(a["par"]) not in feitos})
+
+
+def humanizar(ident, par):
+    """Pede à IA local uma reescrita do parágrafo. Devolve se saiu sugestão confiável."""
+    d = pasta(ident)
+    texto = _paragrafos(d)[par]["texto"]
+    vicios = sorted({f'{a["titulo"]}: “{a["antes"]}”' for a in analisar(ident)["achados"]
+                     if a["par"] == par and a["familia"] in FAMILIAS_VICIO})
+    novo = ia.humanizar(texto, vicios)
+    feitos = _ler_json(d / "humano.json", {})
+    feitos[str(par)] = novo
+    _salvar(d / "humano.json", feitos)
+    return bool(novo)
+
+
+def _humanizados(d, pars):
+    achados = [dict(par=int(k), ini=0, fim=len(pars[int(k)]["texto"]), antes=pars[int(k)]["texto"], depois=v, regra="humanizar",
+                    grupo="estilo", familia="Humanizar", certeza="dúvida", titulo="Texto mais natural",
+                    explicacao="Reescrita sugerida pela IA deste computador. Leia inteira antes de aceitar: ela pode mudar o sentido.")
+               for k, v in _ler_json(d / "humano.json", {}).items() if v]
+    _identificar(achados, pars)
+    return achados
+
+
 @functools.lru_cache(maxsize=2)
 def _revisao(d, dicionario):
     """A parte demorada: só muda com o dicionário. Decisões não passam por aqui."""
@@ -165,7 +195,11 @@ def analisar(ident):
     feitos = _ler_json(d / "ia.json", {})
     extras = [dict(a) for lista in feitos.values() for a in lista]
     _identificar(extras, pars)
-    for a in _juntar(list(map(dict, brutos)), extras, estado["dicionario"]):
+    # as reescritas entram por cima; se uma for aceita, os demais avisos do parágrafo saem
+    humanos = _humanizados(d, pars)
+    reescritos = {a["par"] for a in humanos if estado["decisoes"].get(a["id"], {}).get("status") == "aceito"}
+    todos = [a for a in _juntar(list(map(dict, brutos)), extras, estado["dicionario"]) if a["par"] not in reescritos] + humanos
+    for a in sorted(todos, key=lambda a: (a["par"], a["ini"], a["regra"] != "humanizar")):
         tipo = tipos.setdefault(a["regra"], {"regra": a["regra"], "titulo": a["titulo"], "familia": a["familia"], "n": 0})
         tipo["n"] += 1
         if a["regra"] in estado["desativadas"]:
@@ -240,7 +274,7 @@ def decidir(ident, ids, status, depois=None):
             if not a:
                 continue
             chave = _chave(a)
-            conta = aprendido.setdefault(chave, {"sim": 0, "nao": 0})
+            conta = {"sim": 0, "nao": 0} if a["regra"] in SEM_APRENDIZADO else aprendido.setdefault(chave, {"sim": 0, "nao": 0})
             if status == "aberto":
                 e["ignorados"] = [c for c in e["ignorados"] if c != chave]
                 e["decisoes"].pop(i, None)

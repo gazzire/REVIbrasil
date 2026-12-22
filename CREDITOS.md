@@ -10,6 +10,9 @@ Adaptadas das skills abaixo, todas sob licença MIT:
 - texto-natural-ptbr: Copyright (c) 2025 Siqi Chen
 - humanizador-profdorly: Copyright (c) 2025 Siqi Chen
 - escrita-natural-ptbr: Copyright (c) 2026 Nilson Miranda
+- humanizador (ed-henrique): Copyright (c) 2025 Siqi Chen
+
+Também foram aproveitadas ideias da skill **humanizar**, de https://github.com/fabricioctelles/skills (https://ft.ia.br), declarada pelo autor sob a licença Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

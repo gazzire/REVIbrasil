@@ -35,6 +35,15 @@ AVISOS = [
         r"no final do dia", r"aqui está o porquê", r"sinta-se à vontade para", r"certifique-se de que", r"mover a agulha",
         r"tomar ações", r"fazer sentido para o seu negócio", r"aplicar para (?:a |uma )?vaga", r"endereçar (?:o|um|esse|este) problema",
         r"é suposto que", r"ter um impacto (?:em|no|na)", r"entregar valor"]),
+    ("Gerúndio de fecho", "Veja se o final só comenta a própria frase. Se disser algo, faça outra frase.", [
+        r"(?<=, )(?:destacando|ressaltando|evidenciando|reforçando|consolidando|demonstrando|sublinhando|simbolizando|refletindo) (?:a|o|as|os|que|sua|seu)"]),
+    ("Palavra de petição", "Fora de texto jurídico, soa empolado. Tente “além disso” ou “por isso”.", [
+        r"ademais", r"destarte", r"nesse diapasão", r"mister se faz", r"no bojo de"]),
+    ("Abertura de redação", "Comece pelo assunto.", [r"no cenário atual", r"na contemporaneidade", r"é inegável que"]),
+    ("Tom de propaganda", "Mostre com um detalhe em vez de elogiar.", [
+        r"no coração d[aeo]", r"cravad[oa] (?:em|no|na)", r"imperdível", r"deslumbrantes?", r"(?:rica|vasta) tapeçaria"]),
+    ("Preenchimento sem informação", "Se não se sabe, diga só isso ou corte.", [
+        r"com base nas informações disponíveis", r"mantém um perfil (?:discreto|reservado)", r"longe dos holofotes"]),
 ]
 
 # (expressão, troca, explicação): a troca não mexe na concordância
@@ -52,6 +61,7 @@ ESTRANGEIRAS = {
     "benchmark": "referência", "roadmap": "plano", "game[- ]changer": "mudança decisiva", "gap": "lacuna", "awareness": "consciência",
     "deletar": "apagar", "startar": "começar", "customizar": "personalizar", "linkar": "ligar", "printar": "imprimir ou capturar a tela",
     "resetar": "reiniciar", "performar": "render",
+    "expertise": "experiência ou domínio", "briefing": "resumo ou orientação",
 }
 
 # Grafias que pedem (ou perderam) o hífen
