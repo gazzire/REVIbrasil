@@ -97,7 +97,8 @@ def _do_motor(d, pars):
     """O corretor roda uma vez por livro; o resultado fica guardado."""
     cache = d / "motor.json"
     if cache.exists():
-        return _ler_json(cache, [])
+        return [{**a, "titulo": motor.NOMES.get(a["titulo"], a["titulo"]), "familia": motor.NOMES.get(a["familia"], a["familia"])}
+                for a in _ler_json(cache, [])]
     if not motor.disponivel():
         return []
     try:

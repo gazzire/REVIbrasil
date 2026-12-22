@@ -16,7 +16,8 @@ _porta = None
 _LOTE = 15000
 _ORTOGRAFIA = {"TYPOS"}
 _ESTILO = {"STYLE", "REDUNDANCY", "REPETITIONS", "PLAIN_ENGLISH", "COLLOQUIALISMS", "FORMAL_SPEECH", "WIKIPEDIA"}
-_FAMILIAS = {"TYPOS": "Ortografia", "GRAMMAR": "Gramática", "PUNCTUATION": "Pontuação", "CASING": "Maiúsculas", "TYPOGRAPHY": "Tipografia"}
+_FAMILIAS = {"TYPOS": "Ortografia", "GRAMMAR": "Gramática", "PUNCTUATION": "Pontuação", "CASING": "Maiúsculas", "TYPOGRAPHY": "Tipografia", "STYLE": "Estilo", "REDUNDANCY": "Redundância", "REPETITIONS": "Repetição", "PLAIN_ENGLISH": "Clareza", "COLLOQUIALISMS": "Fala informal", "FORMAL_SPEECH": "Formalidade", "SEMANTICS": "Sentido", "CONFUSED_WORDS": "Palavras confundidas", "COMPOUNDING": "Hífen", "MISC": "Outros"}
+NOMES = {"Style": "Estilo", "Redundant Phrases": "Redundância", "Repetitions (Style)": "Repetição", "Plain English": "Clareza", "Colloquialisms": "Fala informal", "Formal Speech": "Formalidade", "Semantics": "Sentido", "Commonly Confused Words": "Palavras confundidas", "Compounding": "Hífen", "Miscellaneous": "Outros"}
 _SEM_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 

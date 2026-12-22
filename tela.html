@@ -97,7 +97,7 @@ dialog::backdrop{background:#0007}
 <div class="tela" id="revisao">
   <div class="topo"><div id="nota"></div><div class="nome" id="nome"></div>
     <div class="progresso"><div class="barra"><i id="barra"></i></div><small class="sub" id="feitos"></small></div>
-    <button id="bIA" title="Roda no seu computador. É lenta e só sugere.">Revisar com IA</button><button id="bHumanizar" title="Sugere um texto mais natural onde há vício de escrita. Só troca se você aceitar.">Humanizar</button><button id="bCopiar">Copiar texto</button><button class="forte" id="bExportar">Exportar</button></div>
+    <button id="bDesfazer" disabled title="Volta a última mudança (Ctrl+Z)">↶ Desfazer</button><button id="bIA" title="Roda no seu computador. É lenta e só sugere.">Revisar com IA</button><button id="bHumanizar" title="Sugere um texto mais natural onde há vício de escrita. Só troca se você aceitar.">Humanizar</button><button id="bCopiar">Copiar texto</button><button class="forte" id="bExportar">Exportar</button></div>
   <div class="filtros" id="filtros"></div>
   <div class="mesa"><div id="texto"></div><div class="lado"><div id="foco"></div><div id="lista"></div></div></div>
 </div>
@@ -228,7 +228,7 @@ function desenhar() {
     for (const a of (porPar[i] || []).filter(a => a.regra !== "humanizar" || a.status === "aceito" || a.id === foco).sort((x, y) => x.ini - y.ini)) {
       if (a.ini < pos) continue;
       no.append(p.texto.slice(pos, a.ini));
-      if (a.status === "aceito" && a.depois !== null) no.append(el("ins", {}, a.depois));
+      if (a.status === "aceito" && a.depois !== null) no.append(el("ins", {title: "Clique para ver e desfazer", style: "cursor:pointer", onclick: () => { filtro = "aceito"; focar(a.id); }}, a.depois || "✂"));
       else no.append(el("mark", {class: a.grupo + (foco === a.id ? " foco" : ""), onclick: () => focar(a.id)}, a.antes));
       pos = a.fim;
     }
@@ -236,6 +236,7 @@ function desenhar() {
     return no;
   }));
   $("#texto").scrollTop = rolagem;
+  $("#bDesfazer").disabled = !historico.some(x => x.livro === livro.id);
 
   const lista = visiveis(), i = Math.max(0, lista.findIndex(a => a.id === foco)), a = lista[i];
   $("#foco").replaceChildren(a ? cartao(a, i, lista.length) : el("div", {class: "cartao"}, el("h3", {}, "Nada nesta lista."),
@@ -290,12 +291,39 @@ async function decidir(a, status, depois = null) {
   ocupado = true;
   try {
     const i = visiveis().findIndex(x => x.id === a.id);
+    historico.push({livro: livro.id, id: a.id, status: a.status, depois: a.status === "aceito" ? a.depois : null});
     livro = await api("decidir", livro.id, [a.id], status, depois);
     const resto = visiveis(), prox = resto[Math.min(i, resto.length - 1)];
     prox ? focar(prox.id) : (foco = null, desenhar());
   } finally { ocupado = false; }
 }
+const historico = [];
+async function desfazer() {
+  if (ocupado || !livro) return;
+  const i = historico.findLastIndex(x => x.livro === livro.id);
+  if (i < 0) return aviso("Não há o que desfazer. Para mudanças antigas, use o filtro “Aceitas” ou “Recusadas”.");
+  const x = historico.splice(i, 1)[0];
+  ocupado = true;
+  try {
+    if (x.termo !== undefined) livro = await api("dicionario", livro.id, x.termo, !x.incluiu);
+    else {
+      livro = await api("decidir", livro.id, [x.id], "aberto");
+      if (x.status !== "aberto") livro = await api("decidir", livro.id, [x.id], x.status, x.depois);
+    }
+    if (x.id && livro.achados.some(a => a.id === x.id)) {
+      if (!visiveis().some(a => a.id === x.id)) filtro = "aberto";
+      focar(x.id);
+    } else desenhar();
+    aviso("Desfeito.");
+  } finally { ocupado = false; }
+}
+$("#bDesfazer").onclick = desfazer;
+document.addEventListener("keydown", e => {
+  if (!e.ctrlKey || e.key.toLowerCase() !== "z" || !$("#revisao").classList.contains("ativa") || document.querySelector("dialog[open]") || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  e.preventDefault(); desfazer();
+});
 async function mudar(metodo, chave, valor) {
+  if (metodo === "dicionario") historico.push({livro: livro.id, termo: chave, incluiu: valor});
   livro = await api(metodo, livro.id, chave, valor);
   if (!visiveis().some(a => a.id === foco)) foco = visiveis()[0]?.id || null;
   desenhar();
