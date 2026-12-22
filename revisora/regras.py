@@ -64,11 +64,36 @@ CLICHES = ["cada vez mais", "nos dias de hoje", "nos dias atuais", "vale ressalt
            "antes de mais nada", "ao fim e ao cabo", "fechar com chave de ouro", "via de regra", "em um mundo", "do mais alto nível"]
 r("cliche", rf"(?<!\w)(?P<x>{'|'.join(CLICHES)})(?!\w)", None, "Originalidade", "Clichê ou frase feita", "Expressão gasta. Veja se a frase funciona sem ela.", "alerta", "estilo")
 REDUNDANTES = {"subir para cima": "subir", "descer para baixo": "descer", "entrar para dentro": "entrar", "sair para fora": "sair",
-               "elo de ligação": "elo", "encarar de frente": "encarar", "surpresa inesperada": "surpresa", "planos para o futuro": "planos"}
+               "elo de ligação": "elo", "encarar de frente": "encarar", "surpresa inesperada": "surpresa", "planos para o futuro": "planos",
+               "certeza absoluta": "certeza", "conviver junto": "conviver", "repetir de novo": "repetir", "exatamente igual": "igual"}
 r("redundancia", rf"(?<!\w)(?P<x>{'|'.join(REDUNDANTES)})(?!\w)", lambda m: _caixa(m["x"], REDUNDANTES[m["x"].lower()]), "Originalidade", "Redundância", "A ideia está dita duas vezes.", "alerta", "estilo")
 
+# Concisão: (expressão, forma curta)
+for longa, curta in (("com o objetivo de", "para"), ("com a finalidade de", "para"), ("a fim de poder", "para"),
+                     ("devido ao fato de que", "porque"), ("pelo fato de que", "porque"), ("no momento atual", "agora"),
+                     ("fazer uma análise de", "analisar"), ("a grande maioria", "a maioria")):
+    r("curta_" + longa, rf"(?<!\w)(?P<x>{longa})(?!\w)", (lambda c: lambda m: _caixa(m["x"], c))(curta), "Concisão", "Dá para dizer com menos", f"“{curta}” diz o mesmo.", "alerta", "estilo")
+r("enchimento", r"(?<!\w)(?P<x>na verdade|na realidade|basicamente|literalmente|de fato|por assim dizer)(?!\w)", None, "Concisão", "Palavra sobrando", "Veja se a frase diz o mesmo sem a expressão.", "alerta", "estilo")
+r("vaga", r"(?<!\w)(?P<x>coisas?|de certa forma|de alguma forma|de certo modo|algo assim)(?!\w)", None, "Clareza", "Palavra vaga", "Se der, diga exatamente o quê.", "alerta", "estilo")
+r("cadeia_de", rf"(?<![\w-])(?P<x>{L}+(?: (?:de|do|da|dos|das) {L}+){{3,}})", None, "Clareza", "Fileira de “de”", "Três ou mais “de” em sequência cansam a leitura. Reorganize.", "alerta", "estilo")
+ESTRANGEIRAS = {"feedback": "retorno ou opinião", "deadline": "prazo", "budget": "orçamento", "meeting": "reunião",
+                "insight": "ideia ou percepção", "mindset": "mentalidade", "performance": "desempenho", "target": "meta ou público"}
+for palavra_, opcao in ESTRANGEIRAS.items():
+    r("estr_" + palavra_, rf"(?<![\w-])(?P<x>{palavra_}s?)(?![\w-])", None, "Originalidade", "Palavra estrangeira", f"Em português: {opcao}.", "alerta", "estilo")
+r("passiva", rf"(?<!\w)(?P<x>(?:foi|foram|é|são|era|eram|será|serão|sendo|sido) (?:{L}+[ai]d[oa]|(?:re)?(?:escrit|feit|vist|dit|post|abert|eleit|entregu|aceit)[oa])s? (?:pelo|pela|pelos|pelas|por))(?!\w)", None, "Força", "Voz passiva", "Veja se fica mais direto com quem fez a ação na frente.", "alerta", "estilo")
+r("informal", r"(?<![\w-])(?P<x>pra|pro|pras|pros|tá|tô|né|a gente)(?![\w-])", None, "Formalidade", "Marca de fala na narração", "Na narração, veja se cabe a forma escrita.", "alerta", "estilo")
+
+# Dúvidas: a decisão é do autor
+r("traz_tras", r"(?<!\w)(?:por|para|de|atrás e) (?P<x>traz)(?!\w)", "trás", "Parônimos", "Traz ou trás", "“Trás” indica posição; “traz” é do verbo trazer.", "dúvida")
+r("nada_demais", r"(?<!\w)(?:nada|algo|nenhum problema) (?P<x>demais)(?!\w)", "de mais", "Parônimos", "Demais ou de mais", "“De mais” é o contrário de “de menos”; “demais” quer dizer muito.", "dúvida")
+r("por_verbo", r"(?<!\w)(?:vou|vai|vamos|para|pode|podem|deve|devem) (?P<x>por)(?= (?:a|o|as|os) (?:mesa|roupa|mão|mãos|livro|livros|prato|pratos|fim|pé|casaco)(?!\w))", "pôr", "Parônimos", "Por ou pôr", "O verbo “pôr” leva acento.", "dúvida")
+
 # Regras que ficam caladas dentro de fala de personagem.
-SO_NARRACAO = {"gerundismo", "cliche", "frase_longa", "eco", "mente", "redundancia"}
+SO_NARRACAO = {"gerundismo", "cliche", "frase_longa", "eco", "mente", "redundancia", "enchimento", "vaga", "cadeia_de",
+               "passiva", "informal", "gerundios"}
+SO_NARRACAO |= {i for i, *_ in R if i.startswith(("curta_", "estr_"))}
+NAO_GERUNDIO = {"quando", "lindo", "bando", "comando", "contrabando", "memorando", "fernando", "orlando", "tremendo",
+                "estupendo", "horrendo", "dividendo", "adendo", "remendo", "vindo", "infindo"}
 
 
 def _caixa(original, novo):
@@ -133,7 +158,11 @@ def revisar(pars, dicionario=()):
                 n = len(PALAVRA.findall(f.group()))
                 if n > 35:
                     ini = f.start() + len(f.group()) - len(f.group().lstrip())
-                    add(i, ini, f.end(), None, "frase_longa", "estilo", "Clareza", "alerta", "Frase longa", f"São {n} palavras. Veja se vale dividir.")
+                    add(i, ini, f.end(), None, "frase_longa", "estilo", "Clareza", "alerta", "Frase longa", f"São {n} palavras e {len(f.group().strip())} toques. Veja se vale dividir.")
+                ger = [w for w in PALAVRA.finditer(texto, f.start(), f.end()) if re.search(r"(?:ando|endo|indo|ondo)$", w.group().lower())
+                       and len(w.group()) > 4 and w.group().lower() not in NAO_GERUNDIO]
+                for w in ger[2:]:
+                    add(i, w.start(), w.end(), None, "gerundios", "estilo", "Força", "alerta", "Muito gerúndio", "Há três ou mais na mesma frase.")
             vistas = {}
             mentes = []
             for k, m in enumerate(PALAVRA.finditer(texto)):

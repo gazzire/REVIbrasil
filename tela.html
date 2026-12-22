@@ -86,7 +86,7 @@ dialog::backdrop{background:#0007}
 <div class="tela" id="revisao">
   <div class="topo"><div id="nota"></div><div class="nome" id="nome"></div>
     <div class="progresso"><div class="barra"><i id="barra"></i></div><small class="sub" id="feitos"></small></div>
-    <button class="forte" id="bExportar">Exportar</button></div>
+    <button id="bCopiar">Copiar texto</button><button class="forte" id="bExportar">Exportar</button></div>
   <div class="filtros" id="filtros"></div>
   <div class="mesa"><div id="texto"></div><div class="lado"><div id="foco"></div><div id="lista"></div></div></div>
 </div>
@@ -100,7 +100,7 @@ dialog::backdrop{background:#0007}
   <h2>Regras que encontraram algo</h2><div id="regras" style="max-width:620px"></div>
 </div></div>
 
-<div class="tela" id="numeros"><div class="rolar"><h1>Números do livro</h1><div class="bloco" style="max-width:520px;margin-top:16px"><table id="tabela"></table></div></div></div>
+<div class="tela" id="numeros"><div class="rolar"><h1>Números do livro</h1><div class="bloco" style="max-width:520px;margin-top:16px"><table id="tabela"></table></div><h2>Pendências por assunto</h2><div class="bloco" style="max-width:520px"><table id="assuntos"></table></div></div></div>
 
 <dialog id="colagem">
   <h1>Colar um texto</h1>
@@ -116,9 +116,9 @@ dialog::backdrop{background:#0007}
 <script>
 const $ = s => document.querySelector(s);
 let livro = null, filtro = "aberto", foco = null;
-const FILTROS = [["aberto","Pendentes"],["correcao","Correções"],["estilo","Estilo"],["consistencia","Consistência"],["aceito","Aceitas"],["recusado","Recusadas"],["ignorado","Ignoradas"],["adiado","Adiadas"],["duvida","Dúvidas do autor"]];
+const FILTROS = [["aberto","Pendentes"],["correcao","Correções"],["estilo","Estilo"],["consistencia","Consistência"],["confirmar","Para você decidir"],["aceito","Aceitas"],["recusado","Recusadas"],["ignorado","Ignoradas"],["adiado","Adiadas"],["duvida","Dúvidas do autor"]];
 const GRUPOS = ["correcao","estilo","consistencia"];
-const casa = (a, f) => GRUPOS.includes(f) ? a.status === "aberto" && a.grupo === f : a.status === f;
+const casa = (a, f) => f === "confirmar" ? a.status === "aberto" && a.certeza === "dúvida" : GRUPOS.includes(f) ? a.status === "aberto" && a.grupo === f : a.status === f;
 const visiveis = () => livro.achados.filter(a => casa(a, filtro));
 
 function el(tag, attrs = {}, ...filhos) {
@@ -195,6 +195,9 @@ function desenhar() {
     caixa.checked = r.ligada;
     return el("label", {class: "chave"}, caixa, el("span", {}, `${r.familia} · ${r.titulo}`), el("small", {class: "sub"}, `(${r.n})`));
   }));
+  const porAssunto = {};
+  for (const a of livro.achados) if (a.status === "aberto") porAssunto[a.familia] = (porAssunto[a.familia] || 0) + 1;
+  $("#assuntos").replaceChildren(...Object.entries(porAssunto).sort((x, y) => y[1] - x[1]).map(([k, v]) => el("tr", {}, el("td", {}, k), el("td", {}, String(v)))));
   $("#tabela").replaceChildren(...Object.entries(livro.estatisticas).map(([k, v]) => el("tr", {}, el("td", {}, k), el("td", {}, String(v)))));
 }
 
@@ -281,6 +284,17 @@ $("#bGerar").onclick = async () => {
   $("#saida").showModal();
 };
 $("#bMostrar").onclick = () => api("mostrar_exportado");
+$("#bCopiar").onclick = () => {
+  const texto = livro.paragrafos.map((p, i) => {
+    let s = p.texto, limite = s.length;
+    for (const a of livro.achados.filter(a => a.par === i && a.status === "aceito" && a.depois !== null).sort((x, y) => y.ini - x.ini))
+      if (a.fim <= limite) { s = s.slice(0, a.ini) + a.depois + s.slice(a.fim); limite = a.ini; }
+    return s;
+  }).join("\n");
+  const caixa = el("textarea"); caixa.value = texto; document.body.append(caixa); caixa.select();
+  const ok = document.execCommand("copy"); caixa.remove();
+  aviso(ok ? "Texto copiado, já com as correções aceitas." : "Não consegui copiar.");
+};
 $("#bTema").onclick = () => document.body.classList.toggle("escuro");
 document.querySelector('nav [data-tela="biblioteca"]').classList.add("ativo");
 window.addEventListener("pywebviewready", biblioteca);
