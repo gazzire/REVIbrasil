@@ -15,6 +15,7 @@ ESQ, COLUNA, MARGEM_X, MARGEM_L = 50, 325, 395, 165
 TOPO, BASE = 60, ALTURA - 60
 CORPO, ENTRE, NOTA, ENTRE_NOTA = 11.5, 22, 8.5, 10.5
 VERMELHO, PRETO, CINZA = (.75, .15, .1), (0, 0, 0), (.45, .45, .45)
+AZUL = (.1, .3, .65)  # edição: sugestão, não é erro
 
 
 def _fonte():
@@ -57,8 +58,8 @@ class _Folhas:
                 self.escrever(ESQ, self.y, paragrafo[ini:fim], tamanho, cor)
                 self.y += tamanho * 1.4
 
-    def risco(self, x0, y0, x1, y1, largura=.9):
-        self.pg.draw_line((x0, y0), (x1, y1), color=VERMELHO, width=largura)
+    def risco(self, x0, y0, x1, y1, cor=VERMELHO):
+        self.pg.draw_line((x0, y0), (x1, y1), color=cor, width=.9)
 
 
 def _emenda(a, texto):
@@ -82,7 +83,8 @@ def gerar(nome, pars, achados, instrucoes, destino):
         f.bloco("Instruções do revisor:", 11)
         f.bloco(instrucoes.strip(), 11)
         f.y += 10
-    f.bloco(f"Como ler: traço vermelho sobre o trecho = trocar pelo que está na margem, antes da barra ( / ); "
+    f.bloco(f"VERMELHO = correção (está errado). AZUL = edição (sugestão; o autor decide).\n"
+            f"Como ler: traço sobre o trecho = trocar pelo que está na margem, antes da barra ( / ); "
             f"{SUPRIMIR} = suprimir; ∧ = incluir; {DUVIDA} = dúvida ou sugestão, sem troca.\n"
             "Em cada número da margem, marque S (aceito) ou N (não aceito). Sinais de uso corrente; conferir com a ABNT NBR 6025.", 10, CINZA)
     f.y += 18
@@ -113,19 +115,20 @@ def gerar(nome, pars, achados, instrucoes, destino):
             y_nota = max(f.y, f.y_margem)
             for a, tipo, linhas in notas:
                 numero += 1
+                cor = VERMELHO if a["grupo"] == "correcao" else AZUL
                 x0, x1 = x_de(a["ini"]), max(x_de(a["fim"]), x_de(a["ini"]) + 3)
                 meio = f.y - tamanho * .3
                 if tipo in ("trocar", "suprimir"):
-                    f.risco(x0, meio, x1, meio)
+                    f.risco(x0, meio, x1, meio, cor)
                 elif tipo == "incluir":
-                    f.risco(x1 - 3, f.y + 6, x1, f.y + 1)
-                    f.risco(x1, f.y + 1, x1 + 3, f.y + 6)
+                    f.risco(x1 - 3, f.y + 6, x1, f.y + 1, cor)
+                    f.risco(x1, f.y + 1, x1 + 3, f.y + 6, cor)
                 else:
-                    f.pg.draw_line((x0, f.y + 3), (x1, f.y + 3), color=VERMELHO, width=.7, dashes="[2 2] 0")
-                f.escrever(x1 + .5, f.y - tamanho * .8, str(numero), 6.5, VERMELHO)
-                f.escrever(MARGEM_X, y_nota, str(numero), NOTA, VERMELHO)
+                    f.pg.draw_line((x0, f.y + 3), (x1, f.y + 3), color=cor, width=.7, dashes="[2 2] 0")
+                f.escrever(x1 + .5, f.y - tamanho * .8, str(numero), 6.5, cor)
+                f.escrever(MARGEM_X, y_nota, str(numero), NOTA, cor)
                 for linha in linhas:
-                    f.escrever(MARGEM_X + 18, y_nota, linha, NOTA, VERMELHO)
+                    f.escrever(MARGEM_X + 18, y_nota, linha, NOTA, cor)
                     y_nota += ENTRE_NOTA
                 f.escrever(MARGEM_X + 18, y_nota, "S [   ]    N [   ]", NOTA, CINZA)
                 y_nota += 14

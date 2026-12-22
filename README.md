@@ -7,6 +7,7 @@ Revisor de livros em português do Brasil. Aplicativo para Windows que funciona 
 - `.doc` precisa do Word instalado; InDesign precisa do InDesign instalado.
 - Apontamentos com explicação: aceitar, editar, recusar, ignorar no livro, adiar, dúvida do autor.
 - Consistência de nomes, dicionário e regras por livro.
+- Separa correção (erro) de edição (sugestão), na tela e na prova para o autor.
 - Alterações marcadas no Doc/Word, com relatório.
 - Prova para o autor em PDF, com sinais de revisão e emendas na margem, e campo de instruções do revisor.
 - Aprende neste computador o que o revisor recusa.

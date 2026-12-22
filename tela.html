@@ -139,8 +139,9 @@ dialog::backdrop{background:#0007}
 <script>
 const $ = s => document.querySelector(s);
 let livro = null, filtro = "aberto", foco = null;
-const FILTROS = [["aberto","Pendentes"],["correcao","Correções"],["estilo","Estilo"],["consistencia","Consistência"],["confirmar","Para você decidir"],["aceito","Aceitas"],["recusado","Recusadas"],["ignorado","Ignoradas"],["adiado","Adiadas"],["duvida","Dúvidas do autor"]];
+const FILTROS = [["aberto","Pendentes"],["correcao","Correções"],["estilo","Edição"],["consistencia","Consistência"],["confirmar","Para você decidir"],["aceito","Aceitas"],["recusado","Recusadas"],["ignorado","Ignoradas"],["adiado","Adiadas"],["duvida","Dúvidas do autor"]];
 const GRUPOS = ["correcao","estilo","consistencia"];
+const TIPOS = {correcao: "CORREÇÃO · está errado", estilo: "EDIÇÃO · sugestão, o autor decide", consistencia: "CONSISTÊNCIA · conferir no livro todo"};
 const casa = (a, f) => f === "confirmar" ? a.status === "aberto" && a.certeza === "dúvida" : GRUPOS.includes(f) ? a.status === "aberto" && a.grupo === f : a.status === f;
 const visiveis = () => livro.achados.filter(a => casa(a, filtro));
 
@@ -262,6 +263,7 @@ function cartao(a, i, n) {
   const ver = s => { if (a.familia === "Tipografia") s = s.replace(/ /g, "␣"); return s.length > 160 && a.regra !== "humanizar" ? s.slice(0, 160) + "…" : s; };
   const b = (nome, status, depois = null) => el("button", {onclick: () => decidir(a, status, depois)}, nome);
   const corpo = [el("small", {class: "sub"}, `${i + 1} de ${n} · ${a.familia} · ${a.certeza} · parágrafo ${a.par + 1}`),
+    el("b", {style: `color:var(--${a.grupo});font-size:12px;letter-spacing:.06em`}, TIPOS[a.grupo]),
     el("h3", {}, a.titulo),
     el("div", {class: "troca"}, el("del", {}, ver(a.antes)), a.depois !== null ? el("span", {}, "  →  ", el("ins", {}, ver(a.depois) || "(cortar)")) : null),
     el("p", {}, a.explicacao),
