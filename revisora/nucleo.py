@@ -11,13 +11,13 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from . import ia, indesign, motor, palavra, pdf, prova_autor, regras
+from . import ia, indesign, motor, nuvem, palavra, pdf, prova_autor, regras
 from .windows import converter_word
 
 FORMATOS = (".doc", ".docx", ".pdf", ".indd", ".idml")
 
 VAZIO = {"decisoes": {}, "ignorados": [], "dicionario": [], "desativadas": [], "instrucoes": ""}
-SEM_APRENDIZADO = {"frase_longa", "sem_ponto", "nome", "humanizar"}
+SEM_APRENDIZADO = {"frase_longa", "sem_ponto", "nome", "humanizar", "nuvem"}
 FAMILIAS_VICIO = {"Vício de escrita", "Originalidade", "Concisão"}
 
 
@@ -159,11 +159,33 @@ def humanizar(ident, par):
     return bool(novo)
 
 
+def conta():
+    return nuvem.Conta(raiz_dados() / "ia_paga.json")
+
+
+def previa_nuvem(ident, par):
+    return conta().previa(_paragrafos(pasta(ident))[par]["texto"])
+
+
+def revisar_nuvem(ident, par):
+    """Envia um parágrafo à IA paga. Devolve se veio sugestão confiável."""
+    d = pasta(ident)
+    novo = conta().revisar(_paragrafos(d)[par]["texto"])
+    feitos = _ler_json(d / "nuvem.json", {})
+    feitos[str(par)] = novo
+    _salvar(d / "nuvem.json", feitos)
+    return bool(novo)
+
+
 def _humanizados(d, pars):
-    achados = [dict(par=int(k), ini=0, fim=len(pars[int(k)]["texto"]), antes=pars[int(k)]["texto"], depois=v, regra="humanizar",
-                    grupo="estilo", familia="Humanizar", certeza="dúvida", titulo="Texto mais natural",
-                    explicacao="Reescrita sugerida pela IA deste computador. Leia inteira antes de aceitar: ela pode mudar o sentido.")
-               for k, v in _ler_json(d / "humano.json", {}).items() if v]
+    """Reescritas de parágrafo inteiro: a da IA deste computador e a da IA paga."""
+    achados = []
+    for arquivo, regra, titulo, origem in (("humano.json", "humanizar", "Texto mais natural", "deste computador"),
+                                           ("nuvem.json", "nuvem", "Sugestão da IA paga", "paga, pela internet")):
+        achados += [dict(par=int(k), ini=0, fim=len(pars[int(k)]["texto"]), antes=pars[int(k)]["texto"], depois=v, regra=regra, inteiro=True,
+                         grupo="estilo", familia="Reescrita", certeza="dúvida", titulo=titulo,
+                         explicacao=f"Reescrita sugerida pela IA {origem}. Leia inteira antes de aceitar: ela pode mudar o sentido.")
+                    for k, v in _ler_json(d / arquivo, {}).items() if v]
     _identificar(achados, pars)
     return achados
 
@@ -200,7 +222,7 @@ def analisar(ident):
     humanos = _humanizados(d, pars)
     reescritos = {a["par"] for a in humanos if estado["decisoes"].get(a["id"], {}).get("status") == "aceito"}
     todos = [a for a in _juntar(list(map(dict, brutos)), extras, estado["dicionario"]) if a["par"] not in reescritos] + humanos
-    for a in sorted(todos, key=lambda a: (a["par"], a["ini"], a["regra"] != "humanizar")):
+    for a in sorted(todos, key=lambda a: (a["par"], a["ini"], not a.get("inteiro"))):
         tipo = tipos.setdefault(a["regra"], {"regra": a["regra"], "titulo": a["titulo"], "familia": a["familia"], "n": 0})
         tipo["n"] += 1
         if a["regra"] in estado["desativadas"]:
@@ -233,7 +255,7 @@ def _mudar(ident, funcao):
     return analisar(ident)
 
 
-VERSAO_TERMOS = "1.0"
+VERSAO_TERMOS = "1.1"
 
 
 def aceitou_termos():

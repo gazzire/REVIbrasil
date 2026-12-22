@@ -119,6 +119,26 @@ class Api:
         return nucleo.humanizar(ident, int(par))
 
     @seguro
+    def paga_situacao(self):
+        return nucleo.conta().situacao()
+
+    @seguro
+    def paga_salvar(self, servico, chave, modelo, limite):
+        return nucleo.conta().configurar(servico, chave, modelo, limite)
+
+    @seguro
+    def paga_remover(self):
+        return nucleo.conta().remover()
+
+    @seguro
+    def paga_previa(self, ident, par):
+        return nucleo.previa_nuvem(ident, int(par))
+
+    @seguro
+    def paga_enviar(self, ident, par):
+        return nucleo.revisar_nuvem(ident, int(par))
+
+    @seguro
     def exportar(self, ident, formatos):
         escolha = self._janela.create_file_dialog(webview.FileDialog.FOLDER)
         if not escolha:
@@ -152,7 +172,9 @@ def autoteste(janela, saida):
         corretor = janela.evaluate_js("!!(livro && livro.motor)")
         time.sleep(5)  # espera a tela de entrada sair
         termos = janela.evaluate_js("document.querySelector('#dlgTermos').open && document.querySelector('#textoTermos').textContent.length > 1000")
-        Path(saida).write_text(f"cartoes={n} corretor={corretor} termos={termos}", encoding="utf-8")
+        import anthropic  # confere que a biblioteca foi junto no programa
+        sdk = bool(anthropic.Anthropic(api_key="teste"))
+        Path(saida).write_text(f"cartoes={n} corretor={corretor} termos={termos} sdk={sdk}", encoding="utf-8")
     except Exception as e:
         Path(saida).write_text(f"erro={e}", encoding="utf-8")
     finally:

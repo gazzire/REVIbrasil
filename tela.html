@@ -81,6 +81,7 @@ dialog::backdrop{background:#0007}
   <button data-tela="dicionario" disabled>Instruções e regras</button>
   <button data-tela="numeros" disabled>Números do livro</button>
   <button class="fim" id="bMaquina">IA deste computador</button>
+  <button id="bPaga">IA paga (opcional)</button>
   <button id="bAprendido">O que ele aprendeu</button>
   <button id="bTermos">Privacidade e termos</button>
   <button id="bTema">Claro / escuro</button>
@@ -134,6 +135,19 @@ dialog::backdrop{background:#0007}
 <dialog id="aprendido"><h1>O que ele aprendeu</h1><p class="sub">O que você recusa duas vezes deixa de ser mostrado. Fica só neste computador.</p>
   <div id="itens" style="max-height:50vh;overflow:auto;margin-top:12px"></div>
   <div class="acoes"><button id="bEsquecerTudo">Apagar tudo</button><button onclick="aprendido.close()">Fechar</button></div></dialog>
+<dialog id="paga"><h1>IA paga (opcional)</h1>
+  <p class="sub">Para quem quer usar um serviço pela internet, com a própria chave. A IA deste computador continua sendo grátis.</p>
+  <p style="margin-top:8px">O trecho enviado <b>sai da sua máquina</b>. A empresa pode guardá-lo e, conforme o plano, usá-lo para aprendizagem (planos grátis costumam usar). Ela cobra de você pelo uso.</p>
+  <p style="margin-top:10px">Serviço<br><select id="pServico"></select></p>
+  <p>Chave de acesso (API key)<br><input type="password" id="pChave" autocomplete="off"></p>
+  <p>Modelo<br><select id="pModelo"></select></p>
+  <p>Limite de envio por dia (caracteres)<br><input type="number" id="pLimite" min="1000" step="1000"></p>
+  <p class="sub" id="pEstado"></p>
+  <div class="acoes"><button class="forte" id="bPagaSalvar">Testar e salvar</button><button id="bPagaRemover">Remover chave</button><button onclick="paga.close()">Fechar</button></div></dialog>
+<dialog id="envio" style="width:min(680px,94vw)"><h1>Enviar este trecho?</h1><p id="eDestino" style="margin-top:8px"></p>
+  <div id="eTexto" style="white-space:pre-wrap;max-height:40vh;overflow:auto;margin-top:10px;padding:12px;border:1px solid var(--linha);border-radius:8px"></div>
+  <p class="sub" id="eCusto" style="margin-top:8px"></p>
+  <div class="acoes"><button class="forte" id="bEnviar">Enviar</button><button onclick="envio.close()">Cancelar</button></div></dialog>
 <div id="aviso"></div>
 
 <script>
@@ -226,7 +240,7 @@ function desenhar() {
   $("#texto").replaceChildren(...livro.paragrafos.map((p, i) => {
     const no = el("p", {id: "p" + i, class: p.titulo ? "titulo" : ""});
     let pos = 0;
-    for (const a of (porPar[i] || []).filter(a => a.regra !== "humanizar" || a.status === "aceito" || a.id === foco).sort((x, y) => x.ini - y.ini)) {
+    for (const a of (porPar[i] || []).filter(a => !a.inteiro || a.status === "aceito" || a.id === foco).sort((x, y) => x.ini - y.ini)) {
       if (a.ini < pos) continue;
       no.append(p.texto.slice(pos, a.ini));
       if (a.status === "aceito" && a.depois !== null) no.append(el("ins", {title: "Clique para ver e desfazer", style: "cursor:pointer", onclick: () => { filtro = "aceito"; focar(a.id); }}, a.depois || "✂"));
@@ -234,6 +248,8 @@ function desenhar() {
       pos = a.fim;
     }
     no.append(p.texto.slice(pos));
+    no.ondblclick = () => pedirPaga(i);
+    no.title = "Dois cliques: pedir uma segunda opinião à IA paga";
     return no;
   }));
   $("#texto").scrollTop = rolagem;
@@ -260,7 +276,7 @@ function desenhar() {
 
 function cartao(a, i, n) {
   // mostra os espaços quando o problema é o próprio espaçamento
-  const ver = s => { if (a.familia === "Tipografia") s = s.replace(/ /g, "␣"); return s.length > 160 && a.regra !== "humanizar" ? s.slice(0, 160) + "…" : s; };
+  const ver = s => { if (a.familia === "Tipografia") s = s.replace(/ /g, "␣"); return s.length > 160 && !a.inteiro ? s.slice(0, 160) + "…" : s; };
   const b = (nome, status, depois = null) => el("button", {onclick: () => decidir(a, status, depois)}, nome);
   const corpo = [el("small", {class: "sub"}, `${i + 1} de ${n} · ${a.familia} · ${a.certeza} · parágrafo ${a.par + 1}`),
     el("b", {style: `color:var(--${a.grupo});font-size:12px;letter-spacing:.06em`}, TIPOS[a.grupo]),
@@ -278,6 +294,7 @@ function cartao(a, i, n) {
       el("div", {class: "acoes"}, editar, b("Ignorar no livro (I)", "ignorado"), b("Adiar", "adiado"), b("Dúvida do autor", "duvida"),
         el("button", {onclick: () => mudar("dicionario", a.antes, true)}, "Pôr no dicionário")));
   }
+  corpo.push(el("div", {class: "acoes"}, el("button", {onclick: () => pedirPaga(a.par)}, "Segunda opinião (IA paga)")));
   return el("div", {class: "cartao " + a.grupo}, ...corpo);
 }
 
@@ -396,6 +413,52 @@ async function acompanhar() {
 }
 $("#bMaquina").onclick = abrirMaquina;
 $("#bInstalar").onclick = async () => { await api("ia_instalar"); acompanhar(); };
+function mostrarPaga(s) {
+  $("#pServico").replaceChildren(...Object.entries(s.servicos).map(([k, v]) => el("option", {value: k}, v.nome)));
+  $("#pServico").value = s.servico;
+  $("#pModelo").replaceChildren(el("option", {value: ""}, s.modelos.length ? "Escolha o modelo" : "Aparece depois de testar a chave"), ...s.modelos.map(m => el("option", {value: m}, m)));
+  $("#pModelo").value = s.modelo;
+  $("#pLimite").value = s.limite;
+  $("#pChave").value = ""; $("#pChave").placeholder = s.tem_chave ? "Chave guardada. Deixe em branco para manter." : "Cole aqui";
+  $("#pEstado").textContent = s.tem_chave && s.modelo ? `Pronta. Enviado hoje: ${s.usado} de ${s.limite} caracteres.` : s.tem_chave ? "Falta escolher o modelo e salvar." : "Sem chave guardada. Ela fica no cofre de senhas do Windows.";
+  if (!$("#paga").open) $("#paga").showModal();
+}
+async function abrirPaga() { mostrarPaga(await api("paga_situacao")); }
+$("#bPaga").onclick = abrirPaga;
+$("#pServico").onchange = () => { $("#pModelo").replaceChildren(el("option", {value: ""}, "Aparece depois de testar a chave")); $("#pChave").placeholder = "Cole aqui"; };
+$("#bPagaSalvar").onclick = async () => {
+  $("#pEstado").textContent = "Testando a chave…";
+  try { mostrarPaga(await api("paga_salvar", $("#pServico").value, $("#pChave").value, $("#pModelo").value, $("#pLimite").value)); }
+  catch (e) { $("#pEstado").textContent = String(e.message || e); }
+};
+$("#bPagaRemover").onclick = async () => mostrarPaga(await api("paga_remover"));
+let trecho = null;
+async function pedirPaga(par) {
+  if (!livro) return;
+  const p = await api("paga_previa", livro.id, par);
+  if (!p.pronta) return abrirPaga();
+  trecho = {livro: livro.id, par};
+  $("#eDestino").textContent = `Vai para ${p.servico} (${p.destino}), modelo ${p.modelo}. A empresa pode guardar o trecho.`;
+  $("#eTexto").textContent = p.texto;
+  $("#eCusto").textContent = `${p.texto.length} caracteres` + (p.escondidos ? ` · ${p.escondidos} dado(s) pessoal(is) escondido(s)` : "") +
+    (p.custo ? ` · custo estimado US$ ${p.custo.toFixed(4)}` : " · veja o preço no site do serviço") + ` · hoje: ${p.usado} de ${p.limite}`;
+  $("#bEnviar").disabled = false;
+  $("#envio").showModal();
+}
+$("#bEnviar").onclick = async () => {
+  const t = trecho; $("#bEnviar").disabled = true;
+  $("#eCusto").textContent = "Enviando…";
+  try {
+    const saiu = await api("paga_enviar", t.livro, t.par);
+    $("#envio").close();
+    if (livro.id !== t.livro) return;
+    livro = await api("livro", t.livro);
+    const novo = livro.achados.find(a => a.regra === "nuvem" && a.par === t.par && a.status === "aberto");
+    if (saiu && novo) { filtro = "estilo"; foco = novo.id; }
+    desenhar();
+    aviso(saiu ? "Sugestão recebida." : "Não veio sugestão segura: nada mudou.");
+  } catch (e) { $("#eCusto").textContent = String(e.message || e); }
+};
 $("#bHumanizar").onclick = async () => {
   if (iaLigada) return aviso("Aguarde a IA terminar, ou pare.");
   if (!(await api("ia_situacao")).pronta) return abrirMaquina();

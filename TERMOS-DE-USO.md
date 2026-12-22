@@ -1,6 +1,6 @@
 # Termos de Uso do REVIbrasil
 
-Versão 1.0 · 22 de dezembro de 2026
+Versão 1.1 · 22 de dezembro de 2026
 
 Responsável: **[nome ou empresa]** · Contato: **[e-mail]**
 
@@ -31,6 +31,7 @@ O REVIbrasil usa componentes com licenças próprias, que prevalecem sobre estes
 | PyMuPDF | PDF | AGPL 3.0 ou comercial |
 | Java (OpenJDK) | roda o LanguageTool | GPL 2.0 com exceção de classpath |
 | Ollama | roda a IA local | MIT |
+| Biblioteca anthropic | fala com o Claude | MIT |
 | Gemma (opcional) | modelo de IA | Termos de uso do Gemma, do Google |
 | Qwen (opcional) | modelo de IA | Apache 2.0 |
 | Listas de vícios de escrita | avisos de estilo | MIT, ver `CREDITOS.md` |
@@ -41,7 +42,7 @@ Microsoft Word e Adobe InDesign, quando usados, são os que você já tem, com a
 Windows. Para arquivos `.doc`, o Word; para InDesign, o InDesign. A IA depende da capacidade do computador.
 
 ## 8. Preço
-Esta versão não cobra, não pede cartão e não renova nada. Se houver versão paga ou serviço, preço, cancelamento e reembolso serão informados antes da compra.
+O REVIbrasil não cobra, não pede cartão e não renova nada. Se você ligar a IA paga, o serviço escolhido cobra de você, pelas regras dele. Se houver versão paga ou serviço, preço, cancelamento e reembolso serão informados antes da compra.
 
 ## 9. Garantia e responsabilidade
 O programa é entregue como está, sem promessa de livro sem erro e sem garantia de funcionar em todo computador. Faça cópia de segurança. Na medida permitida pela lei, não respondemos por perdas decorrentes de sugestões aceitas sem conferência ou de falta de cópia de segurança. Nada aqui retira direitos garantidos pelo Código de Defesa do Consumidor.

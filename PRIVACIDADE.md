@@ -1,11 +1,11 @@
 # Política de Privacidade do REVIbrasil
 
-Versão 1.0 · 22 de dezembro de 2026 · Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e demais leis brasileiras.
+Versão 1.1 · 22 de dezembro de 2026 · Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e demais leis brasileiras.
 
 Responsável: **[nome ou empresa]** · Contato: **[e-mail]**
 
 ## 1. O princípio
-O seu texto é seu e fica no seu computador. A revisão não envia o livro para a internet. Nós não recebemos, não vemos e não usamos o que você revisa.
+O seu texto é seu e fica no seu computador. A revisão normal não envia o livro para a internet; só a IA paga, se você ligar e mandar um trecho. Nós não recebemos, não vemos e não usamos o que você revisa.
 
 ## 2. Como a revisão funciona
 Tudo roda na sua máquina:
@@ -34,8 +34,14 @@ O que você recusa duas vezes deixa de ser mostrado. Isso fica só no seu comput
 - **Ao instalar a IA**, se você clicar em "Instalar": o programa baixa o Ollama (pelo instalador do Windows) e o modelo. Os servidores desses serviços veem dados comuns de conexão, como o endereço de rede. O livro não é enviado.
 - **Programas de terceiros** instalados na máquina (Ollama, Windows, Word, InDesign) têm políticas próprias, inclusive sobre atualizações.
 
-## 6. Inteligência artificial pela internet
-**O REVIbrasil ainda não oferece essa opção.** Se oferecer, ela virá desligada, pedirá a sua chave, avisará antes de o texto sair e esta política será atualizada. Desde já fica o alerta: o texto enviado a uma IA pela internet passa a seguir as regras da empresa dona dela, que pode guardá-lo, lê-lo ou usá-lo para aprendizagem. Não envie livro inédito, material sigiloso ou dados pessoais de terceiros sem ter esse direito.
+## 6. Inteligência artificial pela internet (opcional e paga)
+Vem desligada. Só funciona se você colar a sua própria chave de um serviço (Claude, ChatGPT, Gemini ou Grok).
+- **Nada vai sozinho.** Você escolhe um parágrafo, vê o texto e o destino e clica em "Enviar".
+- E-mail, CPF, CNPJ, telefone e números longos são escondidos antes do envio. Isso não pega todo dado pessoal (nomes e endereços, por exemplo, seguem no texto): leia antes de enviar.
+- O trecho passa a seguir as regras da empresa dona do serviço, que pode guardá-lo, lê-lo ou, conforme o plano, usá-lo para aprendizagem. Ao testar a chave, o programa consulta a lista de modelos, sem enviar texto.
+- A chave fica no Gerenciador de Credenciais do Windows e se apaga com "Remover chave".
+- A empresa cobra de você pelo uso. O limite diário e o custo mostrado são estimativas, não garantia do valor cobrado.
+- Não envie livro inédito, material sigiloso ou dados de terceiros sem ter esse direito.
 
 ## 7. Compartilhamento
 Não vendemos, não cedemos e não compartilhamos dados, porque não os recebemos.
