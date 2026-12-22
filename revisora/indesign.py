@@ -70,7 +70,7 @@ try {
 def _rodar(corpo, dados):
     with tempfile.TemporaryDirectory() as tmp:
         saida = Path(tmp) / "saida.txt"
-        script = Path(tmp) / "revibook.jsx"
+        script = Path(tmp) / "revibrasil.jsx"
         dados = {**dados, "saida": saida.as_posix()}
         script.write_text(f"var DADOS = {json.dumps(dados)};\n{COMUM}{corpo}", encoding="utf-8-sig")
         powershell("$app=New-Object -ComObject InDesign.Application;"

@@ -137,7 +137,7 @@ def anotar(original, pars, achados, destino):
                 if areas:
                     nota = pg.add_highlight_annot(areas[0])
                     troca = "" if a["depois"] is None else f'"{a["antes"]}" → "{a["depois"]}"\n'
-                    nota.set_info(title="REVIbook", content=f'{a["titulo"]}\n{troca}{a["explicacao"]}')
+                    nota.set_info(title="REVIbrasil", content=f'{a["titulo"]}\n{troca}{a["explicacao"]}')
                     nota.update()
                     marcado = True
                     break

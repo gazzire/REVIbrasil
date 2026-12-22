@@ -122,7 +122,7 @@ def _trocar(dom, p, ini, fim, novo_texto, ident, data):
     def marca(nome, n):
         e = dom.createElement(nome)
         e.setAttribute("w:id", str(n))
-        e.setAttribute("w:author", "REVIbook")
+        e.setAttribute("w:author", "REVIbrasil")
         e.setAttribute("w:date", data)
         return e
 

@@ -1,4 +1,4 @@
-# REVIbook
+# REVIbrasil
 
 Revisor de livros em português do Brasil. Aplicativo para Windows que funciona sem internet.
 
@@ -8,7 +8,7 @@ Revisor de livros em português do Brasil. Aplicativo para Windows que funciona 
 - Apontamentos com explicação: aceitar, editar, recusar, ignorar no livro, adiar, dúvida do autor.
 - Consistência de nomes, dicionário e regras por livro.
 - Alterações marcadas no Doc/Word, com relatório.
-- Os livros ficam em `Documentos\REVIbook`. O original nunca é alterado.
+- Os livros ficam em `Documentos\REVIbrasil`. O original nunca é alterado.
 
 ## Limites atuais
 Ainda não há dicionário ortográfico completo; a gramática cobre poucos casos; as funções com IA não existem ainda.
@@ -21,6 +21,6 @@ python prova.py
 python gerar_exe.py
 ```
 
-O programa sai em `dist/REVIbook.exe`.
+O programa sai em `dist/REVIbrasil.exe`.
 
 Atenção antes de vender: o `pymupdf` usa licença AGPL (ou comercial paga).

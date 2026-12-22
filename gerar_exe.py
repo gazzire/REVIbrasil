@@ -1,4 +1,4 @@
-"""Gera dist/REVIbook.exe (precisa de pywebview e pyinstaller)."""
+"""Gera dist/REVIbrasil.exe (precisa de pywebview e pyinstaller)."""
 import struct
 import subprocess
 import sys
@@ -23,8 +23,8 @@ def icone(destino, n=64):
 
 
 if __name__ == "__main__":
-    ico = AQUI / "revibook.ico"
+    ico = AQUI / "revibrasil.ico"
     icone(ico)
     sys.exit(subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--windowed",
-                             "--name", "REVIbook", *[x for m in ("pymupdf.layout", "pymupdf4llm", "onnxruntime", "numpy", "networkx") for x in ("--exclude-module", m)], "--icon", str(ico), "--add-data", f"{AQUI / 'tela.html'};.",
+                             "--name", "REVIbrasil", *[x for m in ("pymupdf.layout", "pymupdf4llm", "onnxruntime", "numpy", "networkx") for x in ("--exclude-module", m)], "--icon", str(ico), "--add-data", f"{AQUI / 'tela.html'};.",
                              str(AQUI / "app.py")], cwd=AQUI).returncode)

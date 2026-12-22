@@ -19,7 +19,7 @@ VAZIO = {"decisoes": {}, "ignorados": [], "dicionario": [], "desativadas": []}
 
 
 def raiz_dados():
-    return Path(os.environ.get("REVIBOOK_DADOS") or Path.home() / "Documents" / "REVIbook")
+    return Path(os.environ.get("REVIBRASIL_DADOS") or Path.home() / "Documents" / "REVIbrasil")
 
 
 def _ler_json(caminho, padrao):

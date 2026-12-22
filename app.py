@@ -1,4 +1,4 @@
-"""REVIbook: aplicativo de janela. Sem servidor e sem internet."""
+"""REVIbrasil: aplicativo de janela. Sem servidor e sem internet."""
 import os
 import subprocess
 import sys
@@ -99,7 +99,7 @@ def autoteste(janela, saida):
 def main():
     teste = sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "--autoteste" else None
     api = Api()
-    janela = webview.create_window("REVIbook", html=(BASE / "tela.html").read_text(encoding="utf-8"), js_api=api,
+    janela = webview.create_window("REVIbrasil", html=(BASE / "tela.html").read_text(encoding="utf-8"), js_api=api,
                                    width=1360, height=840, min_size=(1000, 640), hidden=bool(teste))
     api._janela = janela
     if teste:
