@@ -142,7 +142,8 @@ def autoteste(janela, saida):
                 break
             time.sleep(0.2)
         corretor = janela.evaluate_js("!!(livro && livro.motor)")
-        termos = janela.evaluate_js("document.querySelector('#termos').open && document.querySelector('#textoTermos').textContent.length > 1000")
+        time.sleep(5)  # espera a tela de entrada sair
+        termos = janela.evaluate_js("document.querySelector('#dlgTermos').open && document.querySelector('#textoTermos').textContent.length > 1000")
         Path(saida).write_text(f"cartoes={n} corretor={corretor} termos={termos}", encoding="utf-8")
     except Exception as e:
         Path(saida).write_text(f"erro={e}", encoding="utf-8")

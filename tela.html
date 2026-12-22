@@ -62,10 +62,18 @@ table{width:100%;border-collapse:collapse}td{padding:9px 4px;border-bottom:1px s
 label.chave{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--linha);cursor:pointer}label.chave input{width:auto}
 dialog{margin:auto;border:1px solid var(--linha);border-radius:14px;background:var(--papel);color:var(--tinta);padding:24px;width:min(560px,92vw)}
 dialog::backdrop{background:#0007}
+#entrada{position:fixed;inset:0;z-index:10;background:var(--lado);color:#eef3f1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:40px;text-align:center;cursor:pointer;transition:opacity .5s}
+#entrada.saindo{opacity:0}
+#entrada .nomeMarca{display:flex;gap:14px;align-items:center;font:700 34px Georgia,serif}#entrada svg{width:54px;height:54px}
+#entrada blockquote{font:italic 24px/1.6 Georgia,serif;max-width:680px}
+#entrada cite{font:normal 13px "Segoe UI",sans-serif;opacity:.7}
 #aviso{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--lado);color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:9}
 </style>
 </head>
 <body>
+<div id="entrada"><div class="nomeMarca"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><path d="M7 9q5-2 9 1q4-3 9-1v14q-5-2-9 1q-4-3-9-1z" fill="#fff"/><path d="M16 10v14" stroke="#1f6f5c" stroke-width="1.5"/></svg>REVIbrasil</div>
+  <blockquote>“A perfeição é alcançada não quando não há mais nada a acrescentar, mas quando não há mais nada a retirar.”</blockquote>
+  <cite>Antoine de Saint-Exupéry</cite></div>
 <nav>
   <div class="marca"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><path d="M7 9q5-2 9 1q4-3 9-1v14q-5-2-9 1q-4-3-9-1z" fill="#fff"/><path d="M16 10v14" stroke="#1f6f5c" stroke-width="1.5"/></svg>REVIbrasil</div>
   <button data-tela="biblioteca">Biblioteca</button>
@@ -120,7 +128,7 @@ dialog::backdrop{background:#0007}
 <dialog id="maquina"><h1>IA deste computador</h1><p id="analise" style="margin-top:10px;white-space:pre-wrap"></p>
   <p class="sub" style="margin-top:12px">Com a IA instalada no computador, o texto fica nesta máquina. IAs pela internet recebem o texto e, conforme a empresa e o plano, podem usá-lo para aprendizagem.</p>
   <div class="acoes"><button class="forte" id="bInstalar">Instalar</button><button onclick="maquina.close()">Fechar</button></div></dialog>
-<dialog id="termos" style="width:min(760px,94vw)"><h1>Termos de uso e privacidade</h1>
+<dialog id="dlgTermos" style="width:min(760px,94vw)"><h1>Termos de uso e privacidade</h1>
   <div id="textoTermos" style="white-space:pre-wrap;max-height:55vh;overflow:auto;margin-top:12px;padding:12px;border:1px solid var(--linha);border-radius:8px"></div>
   <div class="acoes"><button class="forte" id="bAceito">Li e aceito</button><button id="bNao">Não aceito (fechar o programa)</button><button id="bFecharTermos">Fechar</button></div></dialog>
 <dialog id="aprendido"><h1>O que ele aprendeu</h1><p class="sub">O que você recusa duas vezes deixa de ser mostrado. Fica só neste computador.</p>
@@ -184,12 +192,12 @@ async function abrirTermos(sempre) {
   if (t.aceito && !sempre) return;
   $("#textoTermos").textContent = t.texto;
   $("#bAceito").hidden = $("#bNao").hidden = t.aceito; $("#bFecharTermos").hidden = !t.aceito;
-  $("#termos").showModal();
+  $("#dlgTermos").showModal();
 }
-$("#termos").addEventListener("cancel", e => { if (!$("#bAceito").hidden) e.preventDefault(); });
-$("#bAceito").onclick = async () => { await api("aceitar_termos"); $("#termos").close(); };
+$("#dlgTermos").addEventListener("cancel", e => { if (!$("#bAceito").hidden) e.preventDefault(); });
+$("#bAceito").onclick = async () => { await api("aceitar_termos"); $("#dlgTermos").close(); };
 $("#bNao").onclick = () => api("sair");
-$("#bFecharTermos").onclick = () => $("#termos").close();
+$("#bFecharTermos").onclick = () => $("#dlgTermos").close();
 $("#bTermos").onclick = () => abrirTermos(true);
 $("#bAprendido").onclick = async () => mostrarAprendido(await api("aprendizado"));
 $("#bEsquecerTudo").onclick = async () => { if (confirm("Apagar tudo o que o programa aprendeu?")) mostrarAprendido(await api("esquecer", null)); };
@@ -392,7 +400,17 @@ $("#bCopiar").onclick = () => {
 };
 $("#bTema").onclick = () => document.body.classList.toggle("escuro");
 document.querySelector('nav [data-tela="biblioteca"]').classList.add("ativo");
-window.addEventListener("pywebviewready", async () => { await biblioteca(); await abrirTermos(false); });
+let entradaFechou;
+const entrada = new Promise(pronto => entradaFechou = pronto);
+function fecharEntrada() {
+  const e = $("#entrada");
+  if (!e || e.classList.contains("saindo")) return;
+  e.classList.add("saindo");
+  setTimeout(() => { e.remove(); entradaFechou(); }, 500);
+}
+$("#entrada").onclick = fecharEntrada;
+setTimeout(fecharEntrada, 3500);
+window.addEventListener("pywebviewready", async () => { await biblioteca(); await entrada; await abrirTermos(false); });
 </script>
 </body>
 </html>
