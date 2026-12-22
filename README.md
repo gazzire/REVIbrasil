@@ -1,3 +1,5 @@
+![REVIbrasil — revisão de texto em português brasileiro, com prova](docs/capa.webp)
+
 # REVIbrasil
 
 Revisor de livros em português do Brasil. Aplicativo para Windows que funciona sem internet.
