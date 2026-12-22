@@ -77,8 +77,8 @@ dialog::backdrop{background:#0007}
 
 <div class="tela ativa" id="biblioteca"><div class="rolar">
   <h1>Seus livros</h1>
-  <p class="sub">1. Abra o livro · 2. Resolva os apontamentos · 3. Exporte o Word. Nada sai do computador.</p>
-  <div class="acoes"><button class="forte" id="bAbrir">Abrir arquivo Word</button><button id="bColar">Colar um texto</button></div>
+  <p class="sub">1. Abra o livro · 2. Resolva os apontamentos · 3. Exporte no mesmo formato. Nada sai do computador.</p>
+  <div class="acoes"><button class="forte" id="bAbrir">Abrir Word, PDF ou InDesign</button><button id="bColar">Colar um texto</button></div>
   <h2>Continuar de onde parou</h2>
   <div class="grade" id="livros"></div>
 </div></div>
@@ -86,7 +86,7 @@ dialog::backdrop{background:#0007}
 <div class="tela" id="revisao">
   <div class="topo"><div id="nota"></div><div class="nome" id="nome"></div>
     <div class="progresso"><div class="barra"><i id="barra"></i></div><small class="sub" id="feitos"></small></div>
-    <button class="forte" id="bExportar">Exportar Word</button></div>
+    <button class="forte" id="bExportar">Exportar</button></div>
   <div class="filtros" id="filtros"></div>
   <div class="mesa"><div id="texto"></div><div class="lado"><div id="foco"></div><div id="lista"></div></div></div>
 </div>
@@ -108,7 +108,9 @@ dialog::backdrop{background:#0007}
   <textarea id="colado" rows="12" placeholder="Cole aqui. Comece uma linha com # para marcar um capítulo."></textarea>
   <div class="acoes"><button class="forte" id="bRevisar">Revisar</button><button id="bFechar">Cancelar</button></div>
 </dialog>
-<dialog id="saida"><h1>Word exportado</h1><p id="resultado" style="margin-top:10px"></p><div class="acoes"><button class="forte" id="bMostrar">Mostrar na pasta</button><button onclick="saida.close()">Fechar</button></div></dialog>
+<dialog id="formatos"><h1>Exportar em quais formatos?</h1><div id="opcoes" style="margin-top:10px"></div>
+  <div class="acoes"><button class="forte" id="bGerar">Escolher a pasta e exportar</button><button onclick="formatos.close()">Cancelar</button></div></dialog>
+<dialog id="saida"><h1>Exportação pronta</h1><p id="resultado" style="margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere"></p><div class="acoes"><button class="forte" id="bMostrar">Mostrar na pasta</button><button onclick="saida.close()">Fechar</button></div></dialog>
 <div id="aviso"></div>
 
 <script>
@@ -254,15 +256,28 @@ document.addEventListener("keydown", e => {
 });
 
 document.querySelectorAll("nav [data-tela]").forEach(b => b.onclick = () => ir(b.dataset.tela));
-$("#bAbrir").onclick = async () => mostrar(await api("abrir_arquivo"));
+$("#bAbrir").onclick = async () => { aviso("Abrindo… PDF escaneado e InDesign podem demorar."); mostrar(await api("abrir_arquivo")); };
 $("#bColar").onclick = () => $("#colagem").showModal();
 $("#bFechar").onclick = () => $("#colagem").close();
 $("#bRevisar").onclick = async () => { const n = await api("colar", $("#titulo").value, $("#colado").value); $("#colagem").close(); $("#colado").value = $("#titulo").value = ""; mostrar(n); };
 $("#bTermo").onclick = () => { const t = $("#termo").value.trim(); if (t) { $("#termo").value = ""; mudar("dicionario", t, true); } };
-$("#bExportar").onclick = async () => {
-  const r = await api("exportar", livro.id);
+$("#bExportar").onclick = () => {
+  const opcoes = [["doc", "Doc (.doc)"], ["docx", "Word (.docx)"], ["pdf", "PDF"]];
+  if ([".indd", ".idml"].includes(livro.formato)) opcoes.push(["indd", "InDesign (.indd)"]);
+  $("#opcoes").replaceChildren(...opcoes.map(([v, nome]) => {
+    const caixa = el("input", {type: "checkbox", value: v});
+    caixa.checked = v === "doc";
+    return el("label", {class: "chave"}, caixa, el("span", {}, nome));
+  }));
+  $("#formatos").showModal();
+};
+$("#bGerar").onclick = async () => {
+  const escolhidos = [...document.querySelectorAll("#opcoes input:checked")].map(c => c.value);
+  if (!escolhidos.length) return aviso("Marque pelo menos um formato.");
+  $("#formatos").close(); aviso("Exportando… Doc e InDesign podem demorar.");
+  const r = await api("exportar", livro.id, escolhidos);
   if (!r) return;
-  $("#resultado").textContent = `${r.aplicadas} alteração(ões) marcadas no Word, com relatório ao lado.` + (r.falhas ? ` ${r.falhas} não aplicada(s): veja o relatório.` : "");
+  $("#resultado").textContent = `${r.aplicadas} alteração(ões) aplicadas.` + (r.falhas ? ` ${r.falhas} não aplicada(s): veja o relatório.` : "") + "\n\n" + r.arquivos.map(a => a.split("\\").pop()).join("\n");
   $("#saida").showModal();
 };
 $("#bMostrar").onclick = () => api("mostrar_exportado");

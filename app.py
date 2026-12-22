@@ -33,11 +33,11 @@ class Api:
 
     @seguro
     def abrir_arquivo(self):
-        escolha = self._janela.create_file_dialog(webview.FileDialog.OPEN, file_types=("Documento Word (*.docx)",))
+        escolha = self._janela.create_file_dialog(webview.FileDialog.OPEN, file_types=("Livros (*.doc;*.docx;*.pdf;*.indd;*.idml)", "Todos os arquivos (*.*)"))
         if not escolha:
             return None
         arq = Path(escolha[0])
-        return nucleo.analisar(nucleo.importar(arq.stem, arq.read_bytes()))
+        return nucleo.analisar(nucleo.importar(arq.stem, arq.read_bytes(), arq.suffix))
 
     @seguro
     def colar(self, titulo, texto):
@@ -62,19 +62,17 @@ class Api:
         return nucleo.regra(ident, nome, ligada)
 
     @seguro
-    def exportar(self, ident):
-        nome = nucleo.analisar(ident)["nome"]
-        limpo = "".join(c for c in nome if c not in '\\/:*?"<>|')
-        escolha = self._janela.create_file_dialog(webview.FileDialog.SAVE, save_filename=f"{limpo} - revisado.docx")
+    def exportar(self, ident, formatos):
+        escolha = self._janela.create_file_dialog(webview.FileDialog.FOLDER)
         if not escolha:
             return None
-        self._exportado = nucleo.exportar(ident, escolha if isinstance(escolha, str) else escolha[0])
+        self._exportado = nucleo.exportar(ident, escolha if isinstance(escolha, str) else escolha[0], formatos)
         return self._exportado
 
     @seguro
     def mostrar_exportado(self):
         if self._exportado:
-            subprocess.Popen(["explorer", "/select,", os.path.normpath(self._exportado["word"])])
+            subprocess.Popen(["explorer", "/select,", os.path.normpath(self._exportado["arquivos"][0])])
 
 
 def autoteste(janela, saida):

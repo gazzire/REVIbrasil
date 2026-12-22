@@ -5,10 +5,15 @@ import io
 import json
 import os
 import re
+import shutil
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from . import palavra, regras
+from . import indesign, palavra, pdf, regras
+from .windows import converter_word
+
+FORMATOS = (".doc", ".docx", ".pdf", ".indd", ".idml")
 
 VAZIO = {"decisoes": {}, "ignorados": [], "dicionario": [], "desativadas": []}
 
@@ -35,15 +40,50 @@ def pasta(ident):
     return p
 
 
-def importar(nome, dados):
-    palavra.ler(dados)  # recusa arquivo inválido antes de criar a pasta
+def _extrair(caminho):
+    ext = caminho.suffix.lower()
+    if ext == ".docx":
+        return palavra.ler(caminho.read_bytes())
+    return pdf.ler(caminho) if ext == ".pdf" else indesign.ler(caminho)
+
+
+def importar(nome, dados, ext=".docx"):
+    ext = ext.lower()
+    if ext not in FORMATOS:
+        raise ValueError("Use um arquivo Word (.doc, .docx), PDF ou InDesign (.indd, .idml).")
     ident = hashlib.sha256(dados).hexdigest()[:16]
+    if ext == ".doc" and not (raiz_dados() / "livros" / ident / "info.json").exists():
+        with tempfile.TemporaryDirectory() as tmp:
+            antigo, novo = Path(tmp) / "entrada.doc", Path(tmp) / "entrada.docx"
+            antigo.write_bytes(dados)
+            converter_word(antigo, novo)
+            dados = novo.read_bytes()
+    if ext == ".doc":
+        ext = ".docx"
     destino = raiz_dados() / "livros" / ident
-    destino.mkdir(parents=True, exist_ok=True)
-    if not (destino / "original.docx").exists():
-        (destino / "original.docx").write_bytes(dados)
-        _salvar(destino / "info.json", {"nome": nome, "criado": datetime.now().isoformat(timespec="seconds"), "total": 0, "resolvidos": 0})
+    if not (destino / "info.json").exists():
+        destino.mkdir(parents=True, exist_ok=True)
+        original = destino / ("original" + ext)
+        original.write_bytes(dados)
+        try:
+            _salvar(destino / "paragrafos.json", _extrair(original))
+        except Exception:
+            original.unlink()
+            destino.rmdir()
+            raise
+        _salvar(destino / "info.json", {"nome": nome, "formato": ext, "criado": datetime.now().isoformat(timespec="seconds"), "total": 0, "resolvidos": 0})
     return ident
+
+
+def _original(d):
+    return d / ("original" + _ler_json(d / "info.json", {}).get("formato", ".docx"))
+
+
+def _paragrafos(d):
+    cache = d / "paragrafos.json"
+    if not cache.exists():
+        _salvar(cache, _extrair(_original(d)))
+    return _ler_json(cache, [])
 
 
 def listar():
@@ -53,7 +93,7 @@ def listar():
 
 def analisar(ident):
     d = pasta(ident)
-    pars = palavra.ler((d / "original.docx").read_bytes())
+    pars = _paragrafos(d)
     estado = {**VAZIO, **_ler_json(d / "estado.json", VAZIO)}
     achados, tipos = [], {}
     for a in regras.revisar(pars, estado["dicionario"]):
@@ -77,7 +117,7 @@ def analisar(ident):
     _salvar(d / "info.json", info)
     for t in tipos.values():
         t["ligada"] = t["regra"] not in estado["desativadas"]
-    return {"id": ident, "nome": info["nome"], "paragrafos": pars, "achados": achados, "estatisticas": stats,
+    return {"id": ident, "formato": info.get("formato", ".docx"), "nome": info["nome"], "paragrafos": pars, "achados": achados, "estatisticas": stats,
             "nota": max(0, 100 - round(peso * 100 / max(stats["Palavras"], 100))),
             "dicionario": estado["dicionario"], "regras": sorted(tipos.values(), key=lambda t: (t["familia"], t["titulo"]))}
 
@@ -124,15 +164,64 @@ def regra(ident, nome, ligada):
     return _mudar(ident, mudar)
 
 
-def exportar(ident, destino):
-    """Grava o Word revisado em `destino` e o relatório ao lado."""
+def _livre(pasta_saida, base, sufixo):
+    """Nome que ainda não existe: nada é sobrescrito."""
+    alvo, n = pasta_saida / (base + sufixo), 2
+    while alvo.exists():
+        alvo, n = pasta_saida / f"{base} ({n}){sufixo}", n + 1
+    return alvo
+
+
+def exportar(ident, pasta_saida, formatos=("doc",)):
+    """Grava os formatos pedidos (doc, docx, pdf, indd) e o relatório. Nunca sobrescreve."""
     d = pasta(ident)
-    destino = Path(destino).with_suffix(".docx")
-    if destino.resolve().is_relative_to((raiz_dados() / "livros").resolve()):
+    pasta_saida = Path(pasta_saida)
+    if pasta_saida.resolve().is_relative_to((raiz_dados() / "livros").resolve()):
         raise ValueError("Escolha outra pasta: esta guarda os originais.")
     r = analisar(ident)
+    original, pars = _original(d), r["paragrafos"]
+    ext = original.suffix.lower()
+    diagramado = ext in (".indd", ".idml")
+    formatos = [f for f in ("doc", "docx", "pdf", "indd") if f in formatos and (f != "indd" or diagramado)]
+    if not formatos:
+        raise ValueError("Escolha pelo menos um formato.")
+    base = "".join(c for c in r["nome"] if c not in '\\/:*?"<>|').strip() or "livro"
     aceitos = [a for a in r["achados"] if a["status"] == "aceito" and a["depois"] is not None]
-    dados, falhas = palavra.gravar((d / "original.docx").read_bytes(), aceitos)
+    arquivos, falhas = [], []
+    if "indd" in formatos or (diagramado and "pdf" in formatos):
+        with tempfile.TemporaryDirectory() as tmp:
+            indd, folha = Path(tmp) / "r.indd", Path(tmp) / "r.pdf"
+            falhas = indesign.aplicar(original, pars, aceitos, indd, folha)
+            for fmt, origem in (("indd", indd), ("pdf", folha)):
+                if fmt in formatos:
+                    alvo = _livre(pasta_saida, base, " - revisado." + fmt)
+                    shutil.copyfile(origem, alvo)
+                    arquivos.append(alvo)
+    if "doc" in formatos or "docx" in formatos or ("pdf" in formatos and not diagramado):
+        if ext == ".docx":
+            docx = original.read_bytes()
+        else:
+            docx = palavra.criar([("# " if p["titulo"] else "") + p["texto"] for p in pars])
+        dados, fora = palavra.gravar(docx, aceitos)
+        falhas = falhas or fora
+        if "docx" in formatos:
+            alvo = _livre(pasta_saida, base, " - revisado.docx")
+            alvo.write_bytes(dados)
+            arquivos.append(alvo)
+        if "doc" in formatos:
+            alvo = _livre(pasta_saida, base, " - revisado.doc")
+            with tempfile.TemporaryDirectory() as tmp:
+                meio = Path(tmp) / "r.docx"
+                meio.write_bytes(dados)
+                converter_word(meio, alvo)
+            arquivos.append(alvo)
+        if "pdf" in formatos and not diagramado:
+            alvo = _livre(pasta_saida, base, " - prova.pdf")
+            if ext == ".pdf":
+                pdf.anotar(original, pars, [a for a in r["achados"] if a["status"] in ("aceito", "duvida", "adiado", "aberto")], alvo)
+            else:
+                pdf.prova(pars, [a for a in aceitos if a not in fora], alvo)
+            arquivos.append(alvo)
     falhou = {a["id"] for a in falhas}
     saida = io.StringIO()
     tabela = csv.writer(saida, delimiter=";", lineterminator="\n")
@@ -142,7 +231,7 @@ def exportar(ident, destino):
     for a in r["achados"]:
         status = "aceito, NÃO aplicado (conferir à mão)" if a["id"] in falhou else a["status"]
         tabela.writerow([a["par"] + 1, a["familia"], a["titulo"], limpa(a["antes"]), limpa(a["depois"] or ""), status])
-    relatorio = destino.with_name(destino.stem + " - relatorio.csv")
-    destino.write_bytes(dados)
+    relatorio = _livre(pasta_saida, base, " - relatorio.csv")
     relatorio.write_text(saida.getvalue(), encoding="utf-8-sig")
-    return {"word": str(destino), "relatorio": str(relatorio), "aplicadas": len(aceitos) - len(falhas), "falhas": len(falhas)}
+    arquivos.append(relatorio)
+    return {"arquivos": [str(a) for a in arquivos], "aplicadas": len(aceitos) - len(falhas), "falhas": len(falhas)}

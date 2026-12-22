@@ -8,3 +8,7 @@ dist/
 *.csv
 livros/
 projetos/
+*.doc
+*.pdf
+*.indd
+*.idml
