@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>REVIbook</title>
+<style>
+:root{--fundo:#f3f1ec;--papel:#fff;--tinta:#1f2328;--suave:#6f7580;--linha:#e4e1d9;--marca:#1f6f5c;--marca2:#e6f2ee;--lado:#16221f;--correcao:#c2412f;--estilo:#b7791f;--consistencia:#2b6cb0}
+body.escuro{--fundo:#131615;--papel:#1c201f;--tinta:#e7e9e6;--suave:#949b98;--linha:#2e3432;--marca:#4cbfa3;--marca2:#1f302b;--lado:#0d1110;--correcao:#ee7564;--estilo:#e2ad4b;--consistencia:#72a9e6}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.45 "Segoe UI",sans-serif;background:var(--fundo);color:var(--tinta);height:100vh;display:flex;overflow:hidden}
+button{font:inherit;border:1px solid var(--linha);background:var(--papel);color:var(--tinta);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--marca)}button:disabled{opacity:.4;cursor:default}
+button.forte{background:var(--marca);border-color:var(--marca);color:var(--papel);font-weight:600}
+input,textarea{font:inherit;border:1px solid var(--linha);background:var(--papel);color:var(--tinta);border-radius:8px;padding:9px 12px;width:100%}
+nav{width:200px;background:var(--lado);color:#dfe7e4;display:flex;flex-direction:column;padding:18px 12px;gap:4px}
+.marca{display:flex;gap:10px;align-items:center;font:700 19px Georgia,serif;margin:0 6px 22px}
+.marca svg{width:30px;height:30px}
+nav button{background:none;border:0;color:inherit;text-align:left;padding:10px 12px}
+nav button.ativo{background:#ffffff1c;font-weight:600}nav button:hover:not(:disabled){background:#ffffff12}
+nav .fim{margin-top:auto}
+.tela{flex:1;min-width:0;display:none;flex-direction:column}
+.tela.ativa{display:flex}
+.rolar{overflow:auto;padding:32px 40px;flex:1}
+h1{font:700 26px Georgia,serif;margin-bottom:6px}h2{font-size:15px;margin:28px 0 12px}
+.sub{color:var(--suave)}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.bloco{background:var(--papel);border:1px solid var(--linha);border-radius:12px;padding:18px}
+.bloco.clicavel{cursor:pointer}.bloco.clicavel:hover{border-color:var(--marca)}
+.barra{height:7px;background:var(--linha);border-radius:4px;overflow:hidden;margin:10px 0 6px}
+.barra i{display:block;height:100%;background:var(--marca)}
+.topo{display:flex;align-items:center;gap:18px;padding:12px 22px;background:var(--papel);border-bottom:1px solid var(--linha)}
+.topo .nome{font:700 17px Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo .progresso{flex:1;max-width:320px;margin-left:auto}.topo .barra{margin:0 0 3px}
+#nota{font-weight:700;font-size:17px;border:3px solid var(--marca);border-radius:50%;width:46px;height:46px;display:grid;place-items:center}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;padding:10px 22px;border-bottom:1px solid var(--linha)}
+.filtros button{border-radius:20px;padding:4px 12px;font-size:13px}.filtros button.ativo{background:var(--marca2);border-color:var(--marca);font-weight:600}
+.mesa{flex:1;display:grid;grid-template-columns:1fr 400px;min-height:0}
+#texto{overflow:auto;background:var(--papel);font:18px/1.85 Georgia,serif;padding:40px max(28px,calc(50% - 330px))}
+#texto p{margin-bottom:.8em;white-space:pre-wrap;min-height:1em}
+#texto p.titulo{font-weight:700;font-size:1.3em;margin-top:1.2em}
+mark{background:none;color:inherit;border-bottom:2px solid;cursor:pointer}
+mark.correcao{border-color:var(--correcao)}mark.estilo{border-color:var(--estilo)}mark.consistencia{border-color:var(--consistencia)}
+mark.foco{background:color-mix(in srgb,var(--estilo) 35%,transparent)}
+ins{color:var(--marca);text-decoration:none;border-bottom:1px dotted}
+.lado{border-left:1px solid var(--linha);display:flex;flex-direction:column;min-height:0}
+#foco{padding:16px}
+.cartao{background:var(--papel);border:1px solid var(--linha);border-top:5px solid var(--marca);border-radius:12px;padding:18px}
+.cartao.correcao{border-top-color:var(--correcao)}.cartao.estilo{border-top-color:var(--estilo)}.cartao.consistencia{border-top-color:var(--consistencia)}
+.cartao h3{font-size:17px}
+.troca{font:19px Georgia,serif;background:var(--fundo);border-radius:8px;padding:12px 14px;margin:12px 0;overflow-wrap:anywhere}
+.troca del{color:var(--correcao)}
+.cartao .principal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.cartao .acoes button{font-size:13px;padding:5px 10px}
+#lista{overflow:auto;padding:0 16px 16px;flex:1}
+.linha{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;gap:9px;align-items:baseline}
+.linha:hover,.linha.foco{background:var(--marca2)}
+.ponto{width:8px;height:8px;border-radius:50%;flex:none}
+.ponto.correcao{background:var(--correcao)}.ponto.estilo{background:var(--estilo)}.ponto.consistencia{background:var(--consistencia)}
+.linha span:last-child{color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table{width:100%;border-collapse:collapse}td{padding:9px 4px;border-bottom:1px solid var(--linha)}td:last-child{text-align:right}
+label.chave{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--linha);cursor:pointer}label.chave input{width:auto}
+dialog{margin:auto;border:1px solid var(--linha);border-radius:14px;background:var(--papel);color:var(--tinta);padding:24px;width:min(560px,92vw)}
+dialog::backdrop{background:#0007}
+#aviso{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--lado);color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<nav>
+  <div class="marca"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><path d="M7 9q5-2 9 1q4-3 9-1v14q-5-2-9 1q-4-3-9-1z" fill="#fff"/><path d="M16 10v14" stroke="#1f6f5c" stroke-width="1.5"/></svg>REVIbook</div>
+  <button data-tela="biblioteca">Biblioteca</button>
+  <button data-tela="revisao" disabled>Revisão</button>
+  <button data-tela="dicionario" disabled>Dicionário e regras</button>
+  <button data-tela="numeros" disabled>Números do livro</button>
+  <button class="fim" id="bTema">Claro / escuro</button>
+</nav>
+
+<div class="tela ativa" id="biblioteca"><div class="rolar">
+  <h1>Seus livros</h1>
+  <p class="sub">1. Abra o livro · 2. Resolva os apontamentos · 3. Exporte o Word. Nada sai do computador.</p>
+  <div class="acoes"><button class="forte" id="bAbrir">Abrir arquivo Word</button><button id="bColar">Colar um texto</button></div>
+  <h2>Continuar de onde parou</h2>
+  <div class="grade" id="livros"></div>
+</div></div>
+
+<div class="tela" id="revisao">
+  <div class="topo"><div id="nota"></div><div class="nome" id="nome"></div>
+    <div class="progresso"><div class="barra"><i id="barra"></i></div><small class="sub" id="feitos"></small></div>
+    <button class="forte" id="bExportar">Exportar Word</button></div>
+  <div class="filtros" id="filtros"></div>
+  <div class="mesa"><div id="texto"></div><div class="lado"><div id="foco"></div><div id="lista"></div></div></div>
+</div>
+
+<div class="tela" id="dicionario"><div class="rolar">
+  <h1>Dicionário e regras deste livro</h1>
+  <p class="sub">Palavras do dicionário não são apontadas. Regra desligada some do livro inteiro.</p>
+  <h2>Dicionário do livro</h2>
+  <div style="display:flex;gap:8px;max-width:420px"><input id="termo" placeholder="Nome ou palavra"><button id="bTermo">Adicionar</button></div>
+  <div class="acoes" id="termos"></div>
+  <h2>Regras que encontraram algo</h2><div id="regras" style="max-width:620px"></div>
+</div></div>
+
+<div class="tela" id="numeros"><div class="rolar"><h1>Números do livro</h1><div class="bloco" style="max-width:520px;margin-top:16px"><table id="tabela"></table></div></div></div>
+
+<dialog id="colagem">
+  <h1>Colar um texto</h1>
+  <input id="titulo" placeholder="Nome do capítulo ou livro" style="margin:12px 0 8px">
+  <textarea id="colado" rows="12" placeholder="Cole aqui. Comece uma linha com # para marcar um capítulo."></textarea>
+  <div class="acoes"><button class="forte" id="bRevisar">Revisar</button><button id="bFechar">Cancelar</button></div>
+</dialog>
+<dialog id="saida"><h1>Word exportado</h1><p id="resultado" style="margin-top:10px"></p><div class="acoes"><button class="forte" id="bMostrar">Mostrar na pasta</button><button onclick="saida.close()">Fechar</button></div></dialog>
+<div id="aviso"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let livro = null, filtro = "aberto", foco = null;
+const FILTROS = [["aberto","Pendentes"],["correcao","Correções"],["estilo","Estilo"],["consistencia","Consistência"],["aceito","Aceitas"],["recusado","Recusadas"],["ignorado","Ignoradas"],["adiado","Adiadas"],["duvida","Dúvidas do autor"]];
+const GRUPOS = ["correcao","estilo","consistencia"];
+const casa = (a, f) => GRUPOS.includes(f) ? a.status === "aberto" && a.grupo === f : a.status === f;
+const visiveis = () => livro.achados.filter(a => casa(a, filtro));
+
+function el(tag, attrs = {}, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? e[k] = v : e.setAttribute(k, v);
+  e.append(...filhos.filter(f => f !== null && f !== undefined));
+  return e;
+}
+function aviso(msg) { const a = $("#aviso"); a.textContent = msg; a.style.display = "block"; setTimeout(() => a.style.display = "none", 4000); }
+async function api(nome, ...args) {
+  const r = await pywebview.api[nome](...args);
+  if (r && r.erro) { aviso(r.erro); throw new Error(r.erro); }
+  return r;
+}
+
+function ir(tela) {
+  document.querySelectorAll(".tela").forEach(t => t.classList.toggle("ativa", t.id === tela));
+  document.querySelectorAll("nav [data-tela]").forEach(b => b.classList.toggle("ativo", b.dataset.tela === tela));
+  if (tela === "biblioteca") biblioteca();
+}
+async function biblioteca() {
+  const lista = await api("livros");
+  $("#livros").replaceChildren(...(lista.length ? lista.map(l => {
+    const pct = l.total ? Math.round(l.resolvidos * 100 / l.total) : 100;
+    return el("div", {class: "bloco clicavel", onclick: async () => mostrar(await api("livro", l.id))},
+      el("b", {}, l.nome), el("div", {class: "barra"}, el("i", {style: `width:${pct}%`})),
+      el("small", {class: "sub"}, `${l.resolvidos} de ${l.total} resolvidos · ${l.criado.slice(8,10)}/${l.criado.slice(5,7)}/${l.criado.slice(0,4)}`));
+  }) : [el("p", {class: "sub"}, "Nenhum livro ainda.")]));
+}
+function mostrar(novo) {
+  if (!novo) return;
+  livro = novo; filtro = "aberto"; foco = visiveis()[0]?.id || null;
+  document.querySelectorAll("nav [data-tela]").forEach(b => b.disabled = false);
+  ir("revisao"); desenhar(); $("#texto").scrollTop = 0;
+}
+
+function desenhar() {
+  const total = livro.achados.length, feitos = livro.achados.filter(a => a.status !== "aberto").length;
+  $("#nome").textContent = livro.nome;
+  $("#nota").textContent = livro.nota;
+  $("#barra").style.width = (total ? feitos * 100 / total : 100) + "%";
+  $("#feitos").textContent = `${feitos} de ${total} resolvidos`;
+  $("#filtros").replaceChildren(...FILTROS.map(([k, nome]) => el("button",
+    {class: filtro === k ? "ativo" : "", onclick: () => { filtro = k; foco = visiveis()[0]?.id || null; desenhar(); }},
+    `${nome} ${livro.achados.filter(a => casa(a, k)).length}`)));
+
+  const rolagem = $("#texto").scrollTop;
+  const porPar = {};
+  for (const a of livro.achados) if (casa(a, filtro) || a.status === "aceito") (porPar[a.par] ||= []).push(a);
+  $("#texto").replaceChildren(...livro.paragrafos.map((p, i) => {
+    const no = el("p", {id: "p" + i, class: p.titulo ? "titulo" : ""});
+    let pos = 0;
+    for (const a of (porPar[i] || []).sort((x, y) => x.ini - y.ini)) {
+      if (a.ini < pos) continue;
+      no.append(p.texto.slice(pos, a.ini));
+      if (a.status === "aceito" && a.depois !== null) no.append(el("ins", {}, a.depois));
+      else no.append(el("mark", {class: a.grupo + (foco === a.id ? " foco" : ""), onclick: () => focar(a.id)}, a.antes));
+      pos = a.fim;
+    }
+    no.append(p.texto.slice(pos));
+    return no;
+  }));
+  $("#texto").scrollTop = rolagem;
+
+  const lista = visiveis(), i = Math.max(0, lista.findIndex(a => a.id === foco)), a = lista[i];
+  $("#foco").replaceChildren(a ? cartao(a, i, lista.length) : el("div", {class: "cartao"}, el("h3", {}, "Nada nesta lista."),
+    el("p", {class: "sub"}, feitos === total ? "Tudo resolvido. Agora exporte o Word." : "Escolha outro filtro acima.")));
+  $("#lista").replaceChildren(...lista.slice(0, 400).map(x => el("div", {class: "linha" + (x.id === a.id ? " foco" : ""), onclick: () => focar(x.id)},
+    el("span", {class: "ponto " + x.grupo}), el("b", {}, x.titulo), el("span", {}, x.antes))));
+
+  $("#termos").replaceChildren(...livro.dicionario.map(t => el("button", {title: "Remover", onclick: () => mudar("dicionario", t, false)}, t + "  ✕")));
+  $("#regras").replaceChildren(...livro.regras.map(r => {
+    const caixa = el("input", {type: "checkbox", onchange: e => mudar("regra", r.regra, e.target.checked)});
+    caixa.checked = r.ligada;
+    return el("label", {class: "chave"}, caixa, el("span", {}, `${r.familia} · ${r.titulo}`), el("small", {class: "sub"}, `(${r.n})`));
+  }));
+  $("#tabela").replaceChildren(...Object.entries(livro.estatisticas).map(([k, v]) => el("tr", {}, el("td", {}, k), el("td", {}, String(v)))));
+}
+
+function cartao(a, i, n) {
+  // mostra os espaços quando o problema é o próprio espaçamento
+  const ver = s => { if (a.familia === "Tipografia") s = s.replace(/ /g, "␣"); return s.length > 160 ? s.slice(0, 160) + "…" : s; };
+  const b = (nome, status, depois = null) => el("button", {onclick: () => decidir(a, status, depois)}, nome);
+  const corpo = [el("small", {class: "sub"}, `${i + 1} de ${n} · ${a.familia} · ${a.certeza} · parágrafo ${a.par + 1}`),
+    el("h3", {}, a.titulo),
+    el("div", {class: "troca"}, el("del", {}, ver(a.antes)), a.depois !== null ? el("span", {}, "  →  ", el("ins", {}, ver(a.depois) || "(cortar)")) : null),
+    el("p", {}, a.explicacao)];
+  if (a.status !== "aberto") corpo.push(el("div", {class: "acoes"}, b("Desfazer", "aberto")));
+  else {
+    const sim = a.depois !== null ? b("Aceitar (A)", "aceito") : b("Já resolvi (A)", "recusado");
+    sim.className = "forte";
+    const editar = el("button", {onclick: () => { const v = prompt("Como deve ficar?", a.depois ?? a.antes); if (v !== null) decidir(a, "aceito", v); }}, "Editar");
+    corpo.push(el("div", {class: "principal"}, sim, b("Recusar (R)", "recusado")),
+      el("div", {class: "acoes"}, editar, b("Ignorar no livro (I)", "ignorado"), b("Adiar", "adiado"), b("Dúvida do autor", "duvida"),
+        el("button", {onclick: () => mudar("dicionario", a.antes, true)}, "Pôr no dicionário")));
+  }
+  return el("div", {class: "cartao " + a.grupo}, ...corpo);
+}
+
+function focar(id) {
+  foco = id; desenhar();
+  const a = livro.achados.find(x => x.id === id);
+  $("#p" + a.par)?.scrollIntoView({block: "center"});
+  $("#lista .foco")?.scrollIntoView({block: "nearest"});
+}
+let ocupado = false;
+async function decidir(a, status, depois = null) {
+  if (ocupado) return;
+  ocupado = true;
+  try {
+    const i = visiveis().findIndex(x => x.id === a.id);
+    livro = await api("decidir", livro.id, [a.id], status, depois);
+    const resto = visiveis(), prox = resto[Math.min(i, resto.length - 1)];
+    prox ? focar(prox.id) : (foco = null, desenhar());
+  } finally { ocupado = false; }
+}
+async function mudar(metodo, chave, valor) {
+  livro = await api(metodo, livro.id, chave, valor);
+  if (!visiveis().some(a => a.id === foco)) foco = visiveis()[0]?.id || null;
+  desenhar();
+}
+
+document.addEventListener("keydown", e => {
+  if (!livro || !$("#revisao").classList.contains("ativa") || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
+  const lista = visiveis(), i = lista.findIndex(a => a.id === foco), a = lista[i], k = e.key.toLowerCase();
+  if (k === "arrowdown" || k === "arrowup") {
+    e.preventDefault();
+    const n = lista[Math.max(0, Math.min(lista.length - 1, i + (k === "arrowdown" ? 1 : -1)))];
+    if (n) focar(n.id);
+  } else if (a && a.status === "aberto") {
+    if (k === "a") decidir(a, a.depois !== null ? "aceito" : "recusado");
+    else if (k === "r") decidir(a, "recusado");
+    else if (k === "i") decidir(a, "ignorado");
+  }
+});
+
+document.querySelectorAll("nav [data-tela]").forEach(b => b.onclick = () => ir(b.dataset.tela));
+$("#bAbrir").onclick = async () => mostrar(await api("abrir_arquivo"));
+$("#bColar").onclick = () => $("#colagem").showModal();
+$("#bFechar").onclick = () => $("#colagem").close();
+$("#bRevisar").onclick = async () => { const n = await api("colar", $("#titulo").value, $("#colado").value); $("#colagem").close(); $("#colado").value = $("#titulo").value = ""; mostrar(n); };
+$("#bTermo").onclick = () => { const t = $("#termo").value.trim(); if (t) { $("#termo").value = ""; mudar("dicionario", t, true); } };
+$("#bExportar").onclick = async () => {
+  const r = await api("exportar", livro.id);
+  if (!r) return;
+  $("#resultado").textContent = `${r.aplicadas} alteração(ões) marcadas no Word, com relatório ao lado.` + (r.falhas ? ` ${r.falhas} não aplicada(s): veja o relatório.` : "");
+  $("#saida").showModal();
+};
+$("#bMostrar").onclick = () => api("mostrar_exportado");
+$("#bTema").onclick = () => document.body.classList.toggle("escuro");
+document.querySelector('nav [data-tela="biblioteca"]').classList.add("ativo");
+window.addEventListener("pywebviewready", biblioteca);
+</script>
+</body>
+</html>

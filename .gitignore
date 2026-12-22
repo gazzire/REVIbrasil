@@ -1,0 +1,10 @@
+__pycache__/
+build/
+dist/
+*.spec
+*.ico
+# livros de clientes nunca vão para o GitHub
+*.docx
+*.csv
+livros/
+projetos/
