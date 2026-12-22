@@ -72,7 +72,8 @@ dialog::backdrop{background:#0007}
   <button data-tela="revisao" disabled>Revisão</button>
   <button data-tela="dicionario" disabled>Dicionário e regras</button>
   <button data-tela="numeros" disabled>Números do livro</button>
-  <button class="fim" id="bTema">Claro / escuro</button>
+  <button class="fim" id="bMaquina">IA deste computador</button>
+  <button id="bTema">Claro / escuro</button>
 </nav>
 
 <div class="tela ativa" id="biblioteca"><div class="rolar">
@@ -111,6 +112,8 @@ dialog::backdrop{background:#0007}
 <dialog id="formatos"><h1>Exportar em quais formatos?</h1><div id="opcoes" style="margin-top:10px"></div>
   <div class="acoes"><button class="forte" id="bGerar">Escolher a pasta e exportar</button><button onclick="formatos.close()">Cancelar</button></div></dialog>
 <dialog id="saida"><h1>Exportação pronta</h1><p id="resultado" style="margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere"></p><div class="acoes"><button class="forte" id="bMostrar">Mostrar na pasta</button><button onclick="saida.close()">Fechar</button></div></dialog>
+<dialog id="maquina"><h1>IA deste computador</h1><p id="analise" style="margin-top:10px;white-space:pre-wrap"></p>
+  <div class="acoes"><button class="forte" id="bInstalar">Instalar</button><button onclick="maquina.close()">Fechar</button></div></dialog>
 <div id="aviso"></div>
 
 <script>
@@ -286,8 +289,33 @@ $("#bGerar").onclick = async () => {
   $("#saida").showModal();
 };
 let iaLigada = false;
+async function abrirMaquina() {
+  $("#analise").textContent = "Analisando o computador…"; $("#bInstalar").hidden = true;
+  if (!$("#maquina").open) $("#maquina").showModal();
+  const s = await api("ia_situacao");
+  const linhas = [`Memória: ${s.ram} GB`, `Placa de vídeo: ${s.video ? s.video + " GB (NVIDIA)" : "sem placa NVIDIA"}`, "",
+    `Modelo indicado para este computador: ${s.modelo}`, `Licença: ${s.licenca}`, "",
+    s.tem_sugerido ? "Já está instalado. Use o botão “Revisar com IA”." :
+      `Ao clicar em Instalar, baixa ${String(s.gb).replace(".", ",")} GB${s.ollama ? "" : " e instala o Ollama, aceitando os termos dele"}, e você aceita a licença acima.`];
+  $("#analise").textContent = linhas.join("\n");
+  $("#bInstalar").hidden = s.tem_sugerido;
+  if (s.ocupado) acompanhar();
+}
+let acompanhando = false;
+async function acompanhar() {
+  if (acompanhando) return;
+  acompanhando = true; $("#bInstalar").hidden = true;
+  try {
+    let s;
+    do { s = await api("ia_andamento"); $("#analise").textContent = s.erro || s.texto; await new Promise(r => setTimeout(r, 1000)); } while (s.ocupado);
+    aviso(s.erro || s.texto);
+  } finally { acompanhando = false; }
+}
+$("#bMaquina").onclick = abrirMaquina;
+$("#bInstalar").onclick = async () => { await api("ia_instalar"); acompanhar(); };
 $("#bIA").onclick = async () => {
   if (iaLigada) { iaLigada = false; $("#bIA").textContent = "Parando…"; return; }
+  if (!(await api("ia_situacao")).pronta) return abrirMaquina();
   iaLigada = true;
   const id = livro.id, feitos = new Set(livro.ia_feitos);
   const faltam = livro.paragrafos.map((p, i) => i).filter(i => livro.paragrafos[i].texto.trim() && !feitos.has(i));

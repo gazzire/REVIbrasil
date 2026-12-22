@@ -1,6 +1,7 @@
 """IA local pelo Ollama (só 127.0.0.1). Desligada até o usuário clicar; só sugere."""
 import difflib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -29,25 +30,54 @@ def _pedir(rota, corpo=None, limite=600):
         return json.load(r)
 
 
-def modelo():
-    """Nome do modelo a usar; liga o Ollama se preciso."""
-    global _modelo
-    if _modelo:
-        return _modelo
+def programa():
+    """Caminho do Ollama; logo depois de instalado ele ainda não está no PATH."""
+    achado = shutil.which("ollama")
+    if achado:
+        return achado
+    local = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Ollama", "ollama.exe")
+    return local if os.path.exists(local) else None
+
+
+def abrir(rota, corpo, limite):
+    pedido = urllib.request.Request(ENDERECO + rota, json.dumps(corpo).encode(), {"Content-Type": "application/json"})
+    return _SEM_PROXY.open(pedido, timeout=limite)
+
+
+def ligar():
+    """Liga o Ollama se preciso e devolve os modelos que há nele."""
     try:
         lista = _pedir("/api/tags", limite=5)
     except OSError:
-        programa = shutil.which("ollama")
-        if not programa:
-            raise RuntimeError("Instale o Ollama para usar a IA neste computador.")
-        subprocess.Popen([programa, "serve"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        if not programa():
+            raise RuntimeError("Instale a IA pelo botão “IA deste computador”.")
+        subprocess.Popen([programa(), "serve"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         time.sleep(6)
         lista = _pedir("/api/tags", limite=30)
-    tem = [m["name"] for m in lista.get("models", [])]
-    _modelo = next((m for m in PREFERIDOS if m in tem), None)
+    return [m["name"] for m in lista.get("models", [])]
+
+
+def instalados():
+    try:
+        return ligar()
+    except (OSError, RuntimeError):
+        return []
+
+
+def esquecer():
+    global _modelo
+    _modelo = None
+
+
+def modelo():
+    """Nome do modelo a usar."""
+    global _modelo
     if not _modelo:
-        raise RuntimeError("Nenhum modelo de revisão no Ollama. Baixe o gemma3:4b.")
+        tem = ligar()
+        _modelo = next((m for m in PREFERIDOS if m in tem), None)
+        if not _modelo:
+            raise RuntimeError("Instale a IA pelo botão “IA deste computador”.")
     return _modelo
 
 

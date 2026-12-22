@@ -6,7 +6,7 @@ from pathlib import Path
 
 import webview
 
-from revisora import nucleo, palavra
+from revisora import maquina, nucleo, palavra
 
 BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
 
@@ -60,6 +60,19 @@ class Api:
     @seguro
     def regra(self, ident, nome, ligada):
         return nucleo.regra(ident, nome, ligada)
+
+    @seguro
+    def ia_situacao(self):
+        return maquina.situacao()
+
+    @seguro
+    def ia_instalar(self):
+        maquina.instalar()
+        return True
+
+    @seguro
+    def ia_andamento(self):
+        return maquina.andamento
 
     @seguro
     def ia_paragrafo(self, ident, par):
