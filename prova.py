@@ -28,6 +28,10 @@ CASOS = [
     ("A porta da casa do pai da noiva estava aberta.", ["porta da casa do pai da noiva"]),
     ("Saiu correndo, gritando e chorando pela rua.", ["chorando"]),
     ("Ele olhou para traz.", ["traz"]),
+    ("É importante ressaltar que o prazo acabou.", ["É importante ressaltar que"]),
+    ("Aquilo foi um divisor de águas.", ["divisor de águas"]),
+    ("Ele usou o microondas.", ["microondas"]),
+    ("Ao invés de sair, ficou.", ["Ao invés de"]),
     # Não marcar:
     ("Quando o mundo está dormindo, ela fica lendo.", []),
     ("Ele traz o pão para a mesa.", []),

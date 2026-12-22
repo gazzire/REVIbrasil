@@ -1,4 +1,4 @@
-"""Gera dist/REVIbrasil.exe (precisa de pywebview e pyinstaller)."""
+"""Gera dist/REVIbrasil.exe e usa a pasta motor/ ao lado (precisa de pywebview e pyinstaller)."""
 import struct
 import subprocess
 import sys

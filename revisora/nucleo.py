@@ -69,8 +69,7 @@ def importar(nome, dados, ext=".docx"):
         try:
             _salvar(destino / "paragrafos.json", _extrair(original))
         except Exception:
-            original.unlink()
-            destino.rmdir()
+            shutil.rmtree(destino, ignore_errors=True)
             raise
         _salvar(destino / "info.json", {"nome": nome, "formato": ext, "criado": datetime.now().isoformat(timespec="seconds"), "total": 0, "resolvidos": 0})
     return ident

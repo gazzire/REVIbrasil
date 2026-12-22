@@ -58,7 +58,12 @@ def _ocr(doc, numeros):
 
 def ler(caminho):
     """[{texto, titulo, pagina, caixa, ocr}]"""
-    with pymupdf.open(caminho) as doc:
+    try:
+        # lido da memória: um PDF quebrado não deixa o arquivo preso
+        aberto = pymupdf.open(stream=Path(caminho).read_bytes(), filetype="pdf")
+    except Exception:
+        raise ValueError("Não consegui abrir este PDF. Ele pode estar danificado.")
+    with aberto as doc:
         if doc.needs_pass:
             raise ValueError("Este PDF está protegido por senha.")
         paginas, vazias = [], []

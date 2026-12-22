@@ -87,9 +87,13 @@ def autoteste(janela, saida):
                 break
             time.sleep(0.2)
         janela.evaluate_js("pywebview.api.colar('Teste','A idéia do do autor.').then(mostrar)")
-        time.sleep(3)
-        n = janela.evaluate_js("document.querySelectorAll('#lista .linha').length")
-        Path(saida).write_text(f"cartoes={n}", encoding="utf-8")
+        for _ in range(600):  # o corretor demora a ligar na primeira vez
+            n = janela.evaluate_js("document.querySelectorAll('#lista .linha').length")
+            if n:
+                break
+            time.sleep(0.2)
+        corretor = janela.evaluate_js("!!(livro && livro.motor)")
+        Path(saida).write_text(f"cartoes={n} corretor={corretor}", encoding="utf-8")
     except Exception as e:
         Path(saida).write_text(f"erro={e}", encoding="utf-8")
     finally:

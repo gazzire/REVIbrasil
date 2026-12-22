@@ -3,6 +3,8 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 
+from . import vicios
+
 L = r"[A-Za-zÀ-ÖØ-öø-ÿ]"
 PALAVRA = re.compile(rf"{L}+(?:-{L}+)*")
 
@@ -98,10 +100,12 @@ r("quando_ver", r"(?<!\w)(?:quando|se|assim que) (?:eu|ele|ela|você) (?P<x>ver)
 r("crase_lugar", r"(?<!\w)(?:fui|foi|vou|vai|fomos|vamos|foram|ir|chegou|cheguei) (?P<x>a)(?= (?:escola|igreja|praia|padaria|farmácia|feira|cidade|fazenda|missa|janela|porta)(?!\w))", "à", "Crase", "Falta a crase", "“A” preposição mais “a” artigo formam “à”.", "dúvida")
 r("vi_ela", r"(?<!\w)(?P<x>(?:vi|vimos|viu|encontrei|chamei|deixei) (?:ela|ele|elas|eles))(?! (?:que|não|[a-zà-ú]+(?:ar|er|ir|ndo))(?!\w))(?!\w)", None, "Regência", "Pronome como objeto", "Na escrita formal: “a vi”, “o encontrei”.", "alerta", "estilo")
 
+vicios.registrar(r, lambda o, n: _caixa(o, n))
+
 # Regras que ficam caladas dentro de fala de personagem.
 SO_NARRACAO = {"gerundismo", "cliche", "frase_longa", "eco", "mente", "redundancia", "enchimento", "vaga", "cadeia_de",
                "passiva", "informal", "gerundios", "vi_ela", "gente_nos"}
-SO_NARRACAO |= {i for i, *_ in R if i.startswith(("curta_", "estr_"))}
+SO_NARRACAO |= {i for i, *_ in R if i.startswith(("curta_", "estr_", "vicio_"))}
 NAO_GERUNDIO = {"quando", "lindo", "bando", "comando", "contrabando", "memorando", "fernando", "orlando", "tremendo",
                 "estupendo", "horrendo", "dividendo", "adendo", "remendo", "vindo", "infindo"}
 

@@ -16,6 +16,12 @@ Usa o LanguageTool (LGPL), que roda no próprio computador. Coloque a pasta `Lan
 ## Limites atuais
 As regras ainda não passaram por revisor de português; as funções com IA não existem ainda.
 
+## Robô para uma pasta inteira
+```
+python robo.py "C:\\pasta\\com\\livros" doc
+```
+Salva em `revisados`. Só as correções certas entram no texto, como alterações marcadas; o resto vai no relatório.
+
 ## Gerar o programa
 Requer Python, `pywebview`, `pymupdf`, `pyinstaller` e o WebView2 do Windows.
 
