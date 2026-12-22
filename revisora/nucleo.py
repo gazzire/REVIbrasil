@@ -11,7 +11,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from . import indesign, palavra, pdf, regras
+from . import indesign, motor, palavra, pdf, regras
 from .windows import converter_word
 
 FORMATOS = (".doc", ".docx", ".pdf", ".indd", ".idml")
@@ -92,11 +92,41 @@ def listar():
     return sorted(livros, key=lambda x: x["criado"], reverse=True)
 
 
+def _do_motor(d, pars):
+    """O corretor roda uma vez por livro; o resultado fica guardado."""
+    cache = d / "motor.json"
+    if cache.exists():
+        return _ler_json(cache, [])
+    if not motor.disponivel():
+        return []
+    try:
+        achados = motor.revisar(pars)
+    except (OSError, RuntimeError):
+        return []
+    _salvar(cache, achados)
+    return achados
+
+
+def _juntar(meus, outros, dicionario):
+    """As regras próprias têm a preferência: o que o corretor apontar por cima é descartado."""
+    conhecidas = {t.lower() for t in dicionario}
+    ocupado = {}
+    for a in meus:
+        ocupado.setdefault(a["par"], []).append((a["ini"], a["fim"]))
+    for a in outros:
+        if a["antes"].lower() in conhecidas or any(a["ini"] < f and i < a["fim"] for i, f in ocupado.get(a["par"], ())):
+            continue
+        ocupado.setdefault(a["par"], []).append((a["ini"], a["fim"]))
+        meus.append(a)
+    return sorted(meus, key=lambda a: (a["par"], a["ini"]))
+
+
 @functools.lru_cache(maxsize=2)
 def _revisao(d, dicionario):
     """A parte demorada: só muda com o dicionário. Decisões não passam por aqui."""
     pars = _paragrafos(d)
     achados = regras.revisar(pars, dicionario)
+    achados = _juntar(achados, _do_motor(d, pars), dicionario)
     for a in achados:
         local = f'{a["regra"]}|{a["antes"]}|{a["ini"]}|{a["par"]}|{pars[a["par"]]["texto"]}'
         a["id"] = hashlib.sha1(local.encode()).hexdigest()[:16]
@@ -127,7 +157,7 @@ def analisar(ident):
     for t in tipos.values():
         t["ligada"] = t["regra"] not in estado["desativadas"]
     return {"id": ident, "formato": info.get("formato", ".docx"), "nome": info["nome"], "paragrafos": pars, "achados": achados, "estatisticas": stats,
-            "nota": max(0, 100 - round(peso * 100 / max(stats["Palavras"], 100))),
+            "nota": max(0, 100 - round(peso * 100 / max(stats["Palavras"], 100))), "motor": (d / "motor.json").exists(),
             "dicionario": estado["dicionario"], "regras": sorted(tipos.values(), key=lambda t: (t["familia"], t["titulo"]))}
 
 

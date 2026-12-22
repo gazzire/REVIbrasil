@@ -10,8 +10,11 @@ Revisor de livros em português do Brasil. Aplicativo para Windows que funciona 
 - Alterações marcadas no Doc/Word, com relatório.
 - Os livros ficam em `Documentos\REVIbrasil`. O original nunca é alterado.
 
+## Corretor de gramática
+Usa o LanguageTool (LGPL), que roda no próprio computador. Coloque a pasta `LanguageTool-x.y` dentro de `motor/`, ao lado do programa, e tenha o Java 17 instalado.
+
 ## Limites atuais
-Ainda não há dicionário ortográfico completo; a gramática cobre poucos casos; as funções com IA não existem ainda.
+As regras ainda não passaram por revisor de português; as funções com IA não existem ainda.
 
 ## Gerar o programa
 Requer Python, `pywebview`, `pymupdf`, `pyinstaller` e o WebView2 do Windows.

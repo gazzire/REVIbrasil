@@ -88,9 +88,19 @@ r("traz_tras", r"(?<!\w)(?:por|para|de|atrás e) (?P<x>traz)(?!\w)", "trás", "P
 r("nada_demais", r"(?<!\w)(?:nada|algo|nenhum problema) (?P<x>demais)(?!\w)", "de mais", "Parônimos", "Demais ou de mais", "“De mais” é o contrário de “de menos”; “demais” quer dizer muito.", "dúvida")
 r("por_verbo", r"(?<!\w)(?:vou|vai|vamos|para|pode|podem|deve|devem) (?P<x>por)(?= (?:a|o|as|os) (?:mesa|roupa|mão|mãos|livro|livros|prato|pratos|fim|pé|casaco)(?!\w))", "pôr", "Parônimos", "Por ou pôr", "O verbo “pôr” leva acento.", "dúvida")
 
+# Gramática que o corretor deixa passar
+r("interviu", r"(?<!\w)(?P<x>interviu)(?!\w)", lambda m: _caixa(m["x"], "interveio"), "Verbo", "Passado de intervir", "“Intervir” segue “vir”: ele interveio.")
+r("gente_nos", r"(?<!\w)a gente (?P<x>fomos|vamos|somos|estamos|temos|fizemos)(?!\w)", lambda m: {"fomos": "foi", "vamos": "vai", "somos": "é", "estamos": "está", "temos": "tem", "fizemos": "fez"}[m["x"].lower()], "Concordância", "“A gente” pede singular", "O verbo concorda com “a gente” na terceira pessoa do singular.")
+r("ela_mesmo", r"(?<!\w)ela (?P<x>mesmo|próprio)(?= (?:fez|faz|disse|foi|vai|quis|sabe|escreveu)(?!\w))", lambda m: m["x"][:-1] + "a", "Concordância", "Concordância de “mesmo”", "Refere-se a “ela”: fica no feminino.")
+r("proibido_a", r"(?<!\w)(?:é|era) (?P<x>proibido|permitido|necessário)(?= a (?!partir|fim)\w)", lambda m: m["x"][:-1] + "a", "Concordância", "Com artigo, concorda", "Com o artigo “a”, o adjetivo vai para o feminino.", "dúvida")
+r("haviam_num", r"(?<!\w)(?P<x>haviam|houveram)(?= (?:\d+|dois|duas|três|quatro|cinco|seis|vários|várias|algumas|alguns) )", lambda m: _caixa(m["x"], "havia" if m["x"].lower() == "haviam" else "houve"), "Concordância", "“Haver” no sentido de existir", "Fica no singular. Se for verbo auxiliar, recuse.", "dúvida")
+r("quando_ver", r"(?<!\w)(?:quando|se|assim que) (?:eu|ele|ela|você) (?P<x>ver)(?!\w)", "vir", "Verbo", "Futuro do verbo ver", "No futuro do subjuntivo, “ver” fica “vir”.", "dúvida")
+r("crase_lugar", r"(?<!\w)(?:fui|foi|vou|vai|fomos|vamos|foram|ir|chegou|cheguei) (?P<x>a)(?= (?:escola|igreja|praia|padaria|farmácia|feira|cidade|fazenda|missa|janela|porta)(?!\w))", "à", "Crase", "Falta a crase", "“A” preposição mais “a” artigo formam “à”.", "dúvida")
+r("vi_ela", r"(?<!\w)(?P<x>(?:vi|vimos|viu|encontrei|chamei|deixei) (?:ela|ele|elas|eles))(?! (?:que|não|[a-zà-ú]+(?:ar|er|ir|ndo))(?!\w))(?!\w)", None, "Regência", "Pronome como objeto", "Na escrita formal: “a vi”, “o encontrei”.", "alerta", "estilo")
+
 # Regras que ficam caladas dentro de fala de personagem.
 SO_NARRACAO = {"gerundismo", "cliche", "frase_longa", "eco", "mente", "redundancia", "enchimento", "vaga", "cadeia_de",
-               "passiva", "informal", "gerundios"}
+               "passiva", "informal", "gerundios", "vi_ela", "gente_nos"}
 SO_NARRACAO |= {i for i, *_ in R if i.startswith(("curta_", "estr_"))}
 NAO_GERUNDIO = {"quando", "lindo", "bando", "comando", "contrabando", "memorando", "fernando", "orlando", "tremendo",
                 "estupendo", "horrendo", "dividendo", "adendo", "remendo", "vindo", "infindo"}

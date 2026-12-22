@@ -127,7 +127,8 @@ function el(tag, attrs = {}, ...filhos) {
   e.append(...filhos.filter(f => f !== null && f !== undefined));
   return e;
 }
-function aviso(msg) { const a = $("#aviso"); a.textContent = msg; a.style.display = "block"; setTimeout(() => a.style.display = "none", 4000); }
+let relogio;
+function aviso(msg, fixo) { const a = $("#aviso"); a.textContent = msg; a.style.display = "block"; clearTimeout(relogio); if (!fixo) relogio = setTimeout(() => a.style.display = "none", 4000); }
 async function api(nome, ...args) {
   const r = await pywebview.api[nome](...args);
   if (r && r.erro) { aviso(r.erro); throw new Error(r.erro); }
@@ -150,7 +151,7 @@ async function biblioteca() {
 }
 function mostrar(novo) {
   if (!novo) return;
-  livro = novo; filtro = "aberto"; foco = visiveis()[0]?.id || null;
+  livro = novo; if (!novo.motor) aviso("O corretor de gramática não está disponível: só as regras do REVIbrasil foram usadas."); filtro = "aberto"; foco = visiveis()[0]?.id || null;
   document.querySelectorAll("nav [data-tela]").forEach(b => b.disabled = false);
   ir("revisao"); desenhar(); $("#texto").scrollTop = 0;
 }
@@ -214,6 +215,7 @@ function cartao(a, i, n) {
     const sim = a.depois !== null ? b("Aceitar (A)", "aceito") : b("Já resolvi (A)", "recusado");
     sim.className = "forte";
     const editar = el("button", {onclick: () => { const v = prompt("Como deve ficar?", a.depois ?? a.antes); if (v !== null) decidir(a, "aceito", v); }}, "Editar");
+    if (a.opcoes?.length) corpo.push(el("div", {class: "acoes"}, el("small", {class: "sub"}, "Outras opções:"), ...a.opcoes.map(o => b(o || "(cortar)", "aceito", o))));
     corpo.push(el("div", {class: "principal"}, sim, b("Recusar (R)", "recusado")),
       el("div", {class: "acoes"}, editar, b("Ignorar no livro (I)", "ignorado"), b("Adiar", "adiado"), b("Dúvida do autor", "duvida"),
         el("button", {onclick: () => mudar("dicionario", a.antes, true)}, "Pôr no dicionário")));
@@ -259,7 +261,7 @@ document.addEventListener("keydown", e => {
 });
 
 document.querySelectorAll("nav [data-tela]").forEach(b => b.onclick = () => ir(b.dataset.tela));
-$("#bAbrir").onclick = async () => { aviso("Abrindo… PDF escaneado e InDesign podem demorar."); mostrar(await api("abrir_arquivo")); };
+$("#bAbrir").onclick = async () => { aviso("Abrindo e revisando… um livro grande pode levar alguns minutos.", true); const n = await api("abrir_arquivo"); $("#aviso").style.display = "none"; mostrar(n); };
 $("#bColar").onclick = () => $("#colagem").showModal();
 $("#bFechar").onclick = () => $("#colagem").close();
 $("#bRevisar").onclick = async () => { const n = await api("colar", $("#titulo").value, $("#colado").value); $("#colagem").close(); $("#colado").value = $("#titulo").value = ""; mostrar(n); };
