@@ -8,6 +8,8 @@ Revisor de livros em português do Brasil. Aplicativo para Windows que funciona 
 - Apontamentos com explicação: aceitar, editar, recusar, ignorar no livro, adiar, dúvida do autor.
 - Consistência de nomes, dicionário e regras por livro.
 - Alterações marcadas no Doc/Word, com relatório.
+- Prova para o autor em PDF, com sinais de revisão e emendas na margem, e campo de instruções do revisor.
+- Aprende neste computador o que o revisor recusa.
 - Os livros ficam em `Documentos\REVIbrasil`. O original nunca é alterado.
 
 ## Corretor de gramática

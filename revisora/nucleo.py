@@ -11,12 +11,13 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from . import ia, indesign, motor, palavra, pdf, regras
+from . import ia, indesign, motor, palavra, pdf, prova_autor, regras
 from .windows import converter_word
 
 FORMATOS = (".doc", ".docx", ".pdf", ".indd", ".idml")
 
-VAZIO = {"decisoes": {}, "ignorados": [], "dicionario": [], "desativadas": []}
+VAZIO = {"decisoes": {}, "ignorados": [], "dicionario": [], "desativadas": [], "instrucoes": ""}
+SEM_APRENDIZADO = {"frase_longa", "sem_ponto", "nome"}
 
 
 def raiz_dados():
@@ -146,10 +147,20 @@ def _revisao(d, dicionario):
     return pars, achados, regras.estatisticas(pars)
 
 
+def _chave(a):
+    return f'{a["regra"]}|{a["antes"].lower()}'
+
+
+def _aprendido():
+    """O que o revisor costuma recusar. Fica só neste computador."""
+    return _ler_json(raiz_dados() / "aprendizado.json", {})
+
+
 def analisar(ident):
     d = pasta(ident)
     estado = {**VAZIO, **_ler_json(d / "estado.json", VAZIO)}
     achados, tipos = [], {}
+    aprendido = _aprendido()
     pars, brutos, stats = _revisao(d, tuple(estado["dicionario"]))
     feitos = _ler_json(d / "ia.json", {})
     extras = [dict(a) for lista in feitos.values() for a in lista]
@@ -161,7 +172,9 @@ def analisar(ident):
             continue
         dec = estado["decisoes"].get(a["id"])
         ignorado = f'{a["regra"]}|{a["antes"].lower()}' in estado["ignorados"]
-        a["status"] = dec["status"] if dec else ("ignorado" if ignorado else "aberto")
+        vezes = aprendido.get(_chave(a), {})
+        a["aprendido"] = not dec and not ignorado and a["regra"] not in SEM_APRENDIZADO and vezes.get("nao", 0) >= 2 and not vezes.get("sim")
+        a["status"] = dec["status"] if dec else ("ignorado" if ignorado or a["aprendido"] else "aberto")
         if dec and dec.get("depois") is not None:
             a["depois"] = dec["depois"]
         achados.append(a)
@@ -174,7 +187,7 @@ def analisar(ident):
         t["ligada"] = t["regra"] not in estado["desativadas"]
     return {"id": ident, "formato": info.get("formato", ".docx"), "nome": info["nome"], "paragrafos": pars, "achados": achados, "estatisticas": stats,
             "nota": max(0, 100 - round(peso * 100 / max(stats["Palavras"], 100))), "motor": (d / "motor.json").exists(), "ia_feitos": list(map(int, feitos)),
-            "dicionario": estado["dicionario"], "regras": sorted(tipos.values(), key=lambda t: (t["familia"], t["titulo"]))}
+            "dicionario": estado["dicionario"], "instrucoes": estado["instrucoes"], "regras": sorted(tipos.values(), key=lambda t: (t["familia"], t["titulo"]))}
 
 
 def _mudar(ident, funcao):
@@ -186,24 +199,41 @@ def _mudar(ident, funcao):
 
 
 def decidir(ident, ids, status, depois=None):
-    estado = {**VAZIO, **_ler_json(pasta(ident) / "estado.json", VAZIO)}
-    atual = {a["id"]: a for a in _revisao(pasta(ident), tuple(estado["dicionario"]))[1]}
+    antes = {a["id"]: a for a in analisar(ident)["achados"]}
+    aprendido = _aprendido()
 
     def mudar(e):
         for i in ids:
-            a = atual.get(i)
+            a = antes.get(i)
             if not a:
                 continue
-            chave = f'{a["regra"]}|{a["antes"].lower()}'
+            chave = _chave(a)
+            conta = aprendido.setdefault(chave, {"sim": 0, "nao": 0})
+            if status == "aberto":
+                e["ignorados"] = [c for c in e["ignorados"] if c != chave]
+                e["decisoes"].pop(i, None)
+                # desfazer também desfaz o que foi aprendido
+                if a["status"] in ("recusado", "ignorado"):
+                    conta["nao"] = 0
+                elif a["status"] == "aceito":
+                    conta["sim"] = max(0, conta["sim"] - 1)
+                continue
+            if status != a["status"]:
+                if status in ("recusado", "ignorado"):
+                    conta["nao"] += 1
+                elif status == "aceito":
+                    conta["sim"] += 1
             if status == "ignorado":
                 e["ignorados"].append(chave)
-            elif status == "aberto":
-                e["decisoes"].pop(i, None)
-                e["ignorados"] = [c for c in e["ignorados"] if c != chave]
             else:
                 e["decisoes"][i] = {"status": status, "depois": depois}
+        _salvar(raiz_dados() / "aprendizado.json", {k: v for k, v in aprendido.items() if v["sim"] or v["nao"]})
 
     return _mudar(ident, mudar)
+
+
+def instrucoes(ident, texto):
+    return _mudar(ident, lambda e: e.update(instrucoes=texto.strip()))
 
 
 def dicionario(ident, termo, incluir):
@@ -238,7 +268,7 @@ def exportar(ident, pasta_saida, formatos=("doc",)):
     original, pars = _original(d), r["paragrafos"]
     ext = original.suffix.lower()
     diagramado = ext in (".indd", ".idml")
-    formatos = [f for f in ("doc", "docx", "pdf", "indd") if f in formatos and (f != "indd" or diagramado)]
+    formatos = [f for f in ("doc", "docx", "pdf", "indd", "autor") if f in formatos and (f != "indd" or diagramado)]
     if not formatos:
         raise ValueError("Escolha pelo menos um formato.")
     base = "".join(c for c in r["nome"] if c not in '\\/:*?"<>|').strip() or "livro"
@@ -278,6 +308,11 @@ def exportar(ident, pasta_saida, formatos=("doc",)):
             else:
                 pdf.prova(pars, [a for a in aceitos if a not in fora], alvo)
             arquivos.append(alvo)
+    if "autor" in formatos:
+        alvo = _livre(pasta_saida, base, " - prova para o autor.pdf")
+        prova_autor.gerar(r["nome"], pars, [a for a in r["achados"] if a["status"] in ("aceito", "duvida", "adiado", "aberto")],
+                          r["instrucoes"], alvo)
+        arquivos.append(alvo)
     falhou = {a["id"] for a in falhas}
     saida = io.StringIO()
     tabela = csv.writer(saida, delimiter=";", lineterminator="\n")

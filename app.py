@@ -62,6 +62,10 @@ class Api:
         return nucleo.regra(ident, nome, ligada)
 
     @seguro
+    def instrucoes(self, ident, texto):
+        return nucleo.instrucoes(ident, texto)
+
+    @seguro
     def ia_situacao(self):
         return maquina.situacao()
 

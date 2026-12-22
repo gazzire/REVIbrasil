@@ -70,7 +70,7 @@ dialog::backdrop{background:#0007}
   <div class="marca"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><path d="M7 9q5-2 9 1q4-3 9-1v14q-5-2-9 1q-4-3-9-1z" fill="#fff"/><path d="M16 10v14" stroke="#1f6f5c" stroke-width="1.5"/></svg>REVIbrasil</div>
   <button data-tela="biblioteca">Biblioteca</button>
   <button data-tela="revisao" disabled>Revisão</button>
-  <button data-tela="dicionario" disabled>Dicionário e regras</button>
+  <button data-tela="dicionario" disabled>Instruções e regras</button>
   <button data-tela="numeros" disabled>Números do livro</button>
   <button class="fim" id="bMaquina">IA deste computador</button>
   <button id="bTema">Claro / escuro</button>
@@ -93,7 +93,10 @@ dialog::backdrop{background:#0007}
 </div>
 
 <div class="tela" id="dicionario"><div class="rolar">
-  <h1>Dicionário e regras deste livro</h1>
+  <h1>Instruções, dicionário e regras deste livro</h1>
+  <h2>Instruções para o revisor</h2>
+  <textarea id="instrucoes" rows="5" style="max-width:620px" placeholder="Ex.: manter a fala dos personagens; não trocar regionalismos. Vai na primeira página da prova para o autor."></textarea>
+  <div class="acoes"><button id="bInstrucoes">Salvar instruções</button></div>
   <p class="sub">Palavras do dicionário não são apontadas. Regra desligada some do livro inteiro.</p>
   <h2>Dicionário do livro</h2>
   <div style="display:flex;gap:8px;max-width:420px"><input id="termo" placeholder="Nome ou palavra"><button id="bTermo">Adicionar</button></div>
@@ -113,6 +116,7 @@ dialog::backdrop{background:#0007}
   <div class="acoes"><button class="forte" id="bGerar">Escolher a pasta e exportar</button><button onclick="formatos.close()">Cancelar</button></div></dialog>
 <dialog id="saida"><h1>Exportação pronta</h1><p id="resultado" style="margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere"></p><div class="acoes"><button class="forte" id="bMostrar">Mostrar na pasta</button><button onclick="saida.close()">Fechar</button></div></dialog>
 <dialog id="maquina"><h1>IA deste computador</h1><p id="analise" style="margin-top:10px;white-space:pre-wrap"></p>
+  <p class="sub" style="margin-top:12px">Com a IA instalada no computador, o texto fica nesta máquina. IAs pela internet recebem o texto e, conforme a empresa e o plano, podem usá-lo para aprendizagem.</p>
   <div class="acoes"><button class="forte" id="bInstalar">Instalar</button><button onclick="maquina.close()">Fechar</button></div></dialog>
 <div id="aviso"></div>
 
@@ -193,6 +197,7 @@ function desenhar() {
   $("#lista").replaceChildren(...lista.slice(0, 400).map(x => el("div", {class: "linha" + (x.id === a.id ? " foco" : ""), onclick: () => focar(x.id)},
     el("span", {class: "ponto " + x.grupo}), el("b", {}, x.titulo), el("span", {}, x.antes))));
 
+  if (document.activeElement !== $("#instrucoes")) $("#instrucoes").value = livro.instrucoes;
   $("#termos").replaceChildren(...livro.dicionario.map(t => el("button", {title: "Remover", onclick: () => mudar("dicionario", t, false)}, t + "  ✕")));
   $("#regras").replaceChildren(...livro.regras.map(r => {
     const caixa = el("input", {type: "checkbox", onchange: e => mudar("regra", r.regra, e.target.checked)});
@@ -212,7 +217,8 @@ function cartao(a, i, n) {
   const corpo = [el("small", {class: "sub"}, `${i + 1} de ${n} · ${a.familia} · ${a.certeza} · parágrafo ${a.par + 1}`),
     el("h3", {}, a.titulo),
     el("div", {class: "troca"}, el("del", {}, ver(a.antes)), a.depois !== null ? el("span", {}, "  →  ", el("ins", {}, ver(a.depois) || "(cortar)")) : null),
-    el("p", {}, a.explicacao)];
+    el("p", {}, a.explicacao),
+    a.aprendido ? el("p", {class: "sub"}, "Deixado de lado porque você já recusou isto antes. “Desfazer” volta a mostrar.") : null];
   if (a.status !== "aberto") corpo.push(el("div", {class: "acoes"}, b("Desfazer", "aberto")));
   else {
     const sim = a.depois !== null ? b("Aceitar (A)", "aceito") : b("Já resolvi (A)", "recusado");
@@ -268,9 +274,10 @@ $("#bAbrir").onclick = async () => { aviso("Abrindo e revisando… um livro gran
 $("#bColar").onclick = () => $("#colagem").showModal();
 $("#bFechar").onclick = () => $("#colagem").close();
 $("#bRevisar").onclick = async () => { const n = await api("colar", $("#titulo").value, $("#colado").value); $("#colagem").close(); $("#colado").value = $("#titulo").value = ""; mostrar(n); };
+$("#bInstrucoes").onclick = async () => { livro = await api("instrucoes", livro.id, $("#instrucoes").value); desenhar(); aviso("Instruções salvas."); };
 $("#bTermo").onclick = () => { const t = $("#termo").value.trim(); if (t) { $("#termo").value = ""; mudar("dicionario", t, true); } };
 $("#bExportar").onclick = () => {
-  const opcoes = [["doc", "Doc (.doc)"], ["docx", "Word (.docx)"], ["pdf", "PDF"]];
+  const opcoes = [["doc", "Doc (.doc)"], ["docx", "Word (.docx)"], ["pdf", "PDF"], ["autor", "Prova para o autor, com sinais de revisão (PDF)"]];
   if ([".indd", ".idml"].includes(livro.formato)) opcoes.push(["indd", "InDesign (.indd)"]);
   $("#opcoes").replaceChildren(...opcoes.map(([v, nome]) => {
     const caixa = el("input", {type: "checkbox", value: v});
