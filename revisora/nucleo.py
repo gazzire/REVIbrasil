@@ -1,5 +1,6 @@
 """Biblioteca de livros, decisões e exportação. Sem rede."""
 import csv
+import functools
 import hashlib
 import io
 import json
@@ -91,18 +92,27 @@ def listar():
     return sorted(livros, key=lambda x: x["criado"], reverse=True)
 
 
+@functools.lru_cache(maxsize=2)
+def _revisao(d, dicionario):
+    """A parte demorada: só muda com o dicionário. Decisões não passam por aqui."""
+    pars = _paragrafos(d)
+    achados = regras.revisar(pars, dicionario)
+    for a in achados:
+        local = f'{a["regra"]}|{a["antes"]}|{a["ini"]}|{a["par"]}|{pars[a["par"]]["texto"]}'
+        a["id"] = hashlib.sha1(local.encode()).hexdigest()[:16]
+    return pars, achados, regras.estatisticas(pars)
+
+
 def analisar(ident):
     d = pasta(ident)
-    pars = _paragrafos(d)
     estado = {**VAZIO, **_ler_json(d / "estado.json", VAZIO)}
     achados, tipos = [], {}
-    for a in regras.revisar(pars, estado["dicionario"]):
+    pars, brutos, stats = _revisao(d, tuple(estado["dicionario"]))
+    for a in map(dict, brutos):
         tipo = tipos.setdefault(a["regra"], {"regra": a["regra"], "titulo": a["titulo"], "familia": a["familia"], "n": 0})
         tipo["n"] += 1
         if a["regra"] in estado["desativadas"]:
             continue
-        local = f'{a["regra"]}|{a["antes"]}|{a["ini"]}|{a["par"]}|{pars[a["par"]]["texto"]}'
-        a["id"] = hashlib.sha1(local.encode()).hexdigest()[:16]
         dec = estado["decisoes"].get(a["id"])
         ignorado = f'{a["regra"]}|{a["antes"].lower()}' in estado["ignorados"]
         a["status"] = dec["status"] if dec else ("ignorado" if ignorado else "aberto")
@@ -110,7 +120,6 @@ def analisar(ident):
             a["depois"] = dec["depois"]
         achados.append(a)
     abertos = [a for a in achados if a["status"] == "aberto"]
-    stats = regras.estatisticas(pars)
     peso = sum(2 if a["grupo"] == "correcao" else 1 for a in abertos)
     info = _ler_json(d / "info.json", {})
     info.update(total=len(achados), resolvidos=len(achados) - len(abertos))
@@ -131,7 +140,8 @@ def _mudar(ident, funcao):
 
 
 def decidir(ident, ids, status, depois=None):
-    atual = {a["id"]: a for a in analisar(ident)["achados"]}
+    estado = {**VAZIO, **_ler_json(pasta(ident) / "estado.json", VAZIO)}
+    atual = {a["id"]: a for a in _revisao(pasta(ident), tuple(estado["dicionario"]))[1]}
 
     def mudar(e):
         for i in ids:
