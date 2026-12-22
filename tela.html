@@ -86,7 +86,7 @@ dialog::backdrop{background:#0007}
 <div class="tela" id="revisao">
   <div class="topo"><div id="nota"></div><div class="nome" id="nome"></div>
     <div class="progresso"><div class="barra"><i id="barra"></i></div><small class="sub" id="feitos"></small></div>
-    <button id="bCopiar">Copiar texto</button><button class="forte" id="bExportar">Exportar</button></div>
+    <button id="bIA" title="Roda no seu computador. É lenta e só sugere.">Revisar com IA</button><button id="bCopiar">Copiar texto</button><button class="forte" id="bExportar">Exportar</button></div>
   <div class="filtros" id="filtros"></div>
   <div class="mesa"><div id="texto"></div><div class="lado"><div id="foco"></div><div id="lista"></div></div></div>
 </div>
@@ -284,6 +284,26 @@ $("#bGerar").onclick = async () => {
   if (!r) return;
   $("#resultado").textContent = `${r.aplicadas} alteração(ões) aplicadas.` + (r.falhas ? ` ${r.falhas} não aplicada(s): veja o relatório.` : "") + "\n\n" + r.arquivos.map(a => a.split("\\").pop()).join("\n");
   $("#saida").showModal();
+};
+let iaLigada = false;
+$("#bIA").onclick = async () => {
+  if (iaLigada) { iaLigada = false; $("#bIA").textContent = "Parando…"; return; }
+  iaLigada = true;
+  const id = livro.id, feitos = new Set(livro.ia_feitos);
+  const faltam = livro.paragrafos.map((p, i) => i).filter(i => livro.paragrafos[i].texto.trim() && !feitos.has(i));
+  if (!faltam.length) aviso("A IA já passou por este livro inteiro.");
+  let n = 0;
+  try {
+    for (const i of faltam) {
+      if (!iaLigada || livro.id !== id) break;
+      $("#bIA").textContent = `Parar IA (${++n} de ${faltam.length})`;
+      await api("ia_paragrafo", id, i);
+      if (n % 5 === 0 && livro.id === id && !ocupado) { livro = await api("livro", id); desenhar(); }
+    }
+  } finally {
+    iaLigada = false; $("#bIA").textContent = "Revisar com IA";
+    if (livro.id === id) { livro = await api("livro", id); foco = foco || visiveis()[0]?.id || null; desenhar(); }
+  }
 };
 $("#bMostrar").onclick = () => api("mostrar_exportado");
 $("#bCopiar").onclick = () => {

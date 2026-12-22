@@ -16,6 +16,9 @@ Usa o LanguageTool (LGPL), que roda no próprio computador. Coloque a pasta `Lan
 ## Limites atuais
 As regras ainda não passaram por revisor de português; as funções com IA não existem ainda.
 
+## IA local (opcional)
+Botão “Revisar com IA”: usa o Ollama e o modelo `gemma3:4b` neste computador. É lenta, só sugere e pode errar.
+
 ## Robô para uma pasta inteira
 ```
 python robo.py "C:\\pasta\\com\\livros" doc

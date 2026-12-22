@@ -11,7 +11,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from . import indesign, motor, palavra, pdf, regras
+from . import ia, indesign, motor, palavra, pdf, regras
 from .windows import converter_word
 
 FORMATOS = (".doc", ".docx", ".pdf", ".indd", ".idml")
@@ -120,15 +120,29 @@ def _juntar(meus, outros, dicionario):
     return sorted(meus, key=lambda a: (a["par"], a["ini"]))
 
 
+def _identificar(achados, pars):
+    for a in achados:
+        local = f'{a["regra"]}|{a["antes"]}|{a["ini"]}|{a["par"]}|{pars[a["par"]]["texto"]}'
+        a["id"] = hashlib.sha1(local.encode()).hexdigest()[:16]
+
+
+def revisar_ia(ident, par):
+    """Passa um parágrafo pela IA local e guarda o que ela sugerir."""
+    d = pasta(ident)
+    pars = _paragrafos(d)
+    feitos = _ler_json(d / "ia.json", {})
+    if str(par) not in feitos and pars[par]["texto"].strip():
+        feitos[str(par)] = [{**a, "par": par} for a in ia.revisar(pars[par]["texto"])]
+        _salvar(d / "ia.json", feitos)
+
+
 @functools.lru_cache(maxsize=2)
 def _revisao(d, dicionario):
     """A parte demorada: só muda com o dicionário. Decisões não passam por aqui."""
     pars = _paragrafos(d)
     achados = regras.revisar(pars, dicionario)
     achados = _juntar(achados, _do_motor(d, pars), dicionario)
-    for a in achados:
-        local = f'{a["regra"]}|{a["antes"]}|{a["ini"]}|{a["par"]}|{pars[a["par"]]["texto"]}'
-        a["id"] = hashlib.sha1(local.encode()).hexdigest()[:16]
+    _identificar(achados, pars)
     return pars, achados, regras.estatisticas(pars)
 
 
@@ -137,7 +151,10 @@ def analisar(ident):
     estado = {**VAZIO, **_ler_json(d / "estado.json", VAZIO)}
     achados, tipos = [], {}
     pars, brutos, stats = _revisao(d, tuple(estado["dicionario"]))
-    for a in map(dict, brutos):
+    feitos = _ler_json(d / "ia.json", {})
+    extras = [dict(a) for lista in feitos.values() for a in lista]
+    _identificar(extras, pars)
+    for a in _juntar(list(map(dict, brutos)), extras, estado["dicionario"]):
         tipo = tipos.setdefault(a["regra"], {"regra": a["regra"], "titulo": a["titulo"], "familia": a["familia"], "n": 0})
         tipo["n"] += 1
         if a["regra"] in estado["desativadas"]:
@@ -156,7 +173,7 @@ def analisar(ident):
     for t in tipos.values():
         t["ligada"] = t["regra"] not in estado["desativadas"]
     return {"id": ident, "formato": info.get("formato", ".docx"), "nome": info["nome"], "paragrafos": pars, "achados": achados, "estatisticas": stats,
-            "nota": max(0, 100 - round(peso * 100 / max(stats["Palavras"], 100))), "motor": (d / "motor.json").exists(),
+            "nota": max(0, 100 - round(peso * 100 / max(stats["Palavras"], 100))), "motor": (d / "motor.json").exists(), "ia_feitos": list(map(int, feitos)),
             "dicionario": estado["dicionario"], "regras": sorted(tipos.values(), key=lambda t: (t["familia"], t["titulo"]))}
 
 

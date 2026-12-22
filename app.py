@@ -62,6 +62,11 @@ class Api:
         return nucleo.regra(ident, nome, ligada)
 
     @seguro
+    def ia_paragrafo(self, ident, par):
+        nucleo.revisar_ia(ident, int(par))
+        return True
+
+    @seguro
     def exportar(self, ident, formatos):
         escolha = self._janela.create_file_dialog(webview.FileDialog.FOLDER)
         if not escolha:
