@@ -78,6 +78,9 @@ def ler(caminho):
             if not linhas and pg.get_images():
                 vazias.append(i)
             paginas.append(linhas)
+        # capa em imagem de um livro que tem texto: a leitura de letras desenhadas só gera lixo
+        if 0 in vazias and any(paginas):
+            vazias.remove(0)
         lidas = _ocr(doc, vazias) if vazias else {}
         for i in vazias:
             paginas[i] = lidas.get(i, [])
