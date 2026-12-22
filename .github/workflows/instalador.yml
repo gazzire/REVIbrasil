@@ -1,0 +1,52 @@
+name: Instalador
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      - name: Prova das regras
+        run: python -X utf8 prova.py
+      - name: Gerar o programa
+        run: python gerar_exe.py
+      - name: Baixar o corretor e o Java
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory motor | Out-Null
+          Invoke-WebRequest https://languagetool.org/download/LanguageTool-stable.zip -OutFile lt.zip
+          $soma = (Get-FileHash lt.zip -Algorithm SHA256).Hash
+          if ($soma -ne '53600506B399BB5FFE1E4C8DEC794FD378212F14AAF38CCEF9B6F89314D11631') { throw "O LanguageTool mudou de versão: $soma" }
+          Expand-Archive lt.zip motor
+          Invoke-WebRequest "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse" -OutFile java.zip
+          Expand-Archive java.zip java-tmp
+          Move-Item (Get-ChildItem java-tmp -Directory | Select-Object -First 1).FullName motor/java
+      - name: Montar o instalador
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $versao = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersao=$versao" instalador.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: REVIbrasil-instalar
+          path: saida/REVIbrasil-instalar.exe
+      - name: Publicar na área de Releases
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME saida/REVIbrasil-instalar.exe --title "REVIbrasil $env:GITHUB_REF_NAME" --generate-notes

@@ -29,8 +29,15 @@ def pasta():
     return None
 
 
+def java():
+    """O Java que o instalador leva junto tem a preferência."""
+    p = pasta()
+    junto = p.parent / "java" / "bin" / "java.exe" if p else None
+    return str(junto) if junto and junto.exists() else shutil.which("java")
+
+
 def disponivel():
-    return pasta() is not None and shutil.which("java") is not None
+    return pasta() is not None and java() is not None
 
 
 def _ligar():
@@ -41,7 +48,7 @@ def _ligar():
         s.bind(("127.0.0.1", 0))
         _porta = s.getsockname()[1]
     _servidor = subprocess.Popen(
-        ["java", "-Xmx1g", "-cp", "languagetool-server.jar", "org.languagetool.server.HTTPServer", "--port", str(_porta)],
+        [java(), "-Xmx1g", "-cp", "languagetool-server.jar", "org.languagetool.server.HTTPServer", "--port", str(_porta)],
         cwd=pasta(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     for _ in range(240):
