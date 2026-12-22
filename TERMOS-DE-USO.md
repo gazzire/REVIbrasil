@@ -5,7 +5,7 @@ Versão 1.0 · 22 de dezembro de 2026
 Responsável: **[nome ou empresa]** · Contato: **[e-mail]**
 
 ## 1. Aceite
-Ao instalar ou usar o REVIbrasil, você aceita estes termos e a Política de Privacidade. Se não concordar, não use. É preciso ter capacidade legal para contratar.
+Ao instalar ou usar o REVIbrasil, você aceita estes termos e a Política de Privacidade. O aceite fica registrado, com data, no seu computador. Se não concordar, não use. É preciso ter capacidade legal para contratar.
 
 ## 2. O que o programa faz
 Ajuda a revisar livros e textos em português do Brasil: aponta, explica e sugere. Não substitui o revisor humano.

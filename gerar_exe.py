@@ -26,5 +26,6 @@ if __name__ == "__main__":
     ico = AQUI / "revibrasil.ico"
     icone(ico)
     sys.exit(subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--windowed",
-                             "--name", "REVIbrasil", *[x for m in ("pymupdf.layout", "pymupdf4llm", "onnxruntime", "numpy", "networkx") for x in ("--exclude-module", m)], "--icon", str(ico), "--add-data", f"{AQUI / 'tela.html'};.",
+                             "--name", "REVIbrasil", *[x for m in ("pymupdf.layout", "pymupdf4llm", "onnxruntime", "numpy", "networkx") for x in ("--exclude-module", m)], "--icon", str(ico), "--add-data", f"{AQUI / 'tela.html'};.", "--add-data", f"{AQUI / 'TERMOS-DE-USO.md'};.",
+                             "--add-data", f"{AQUI / 'PRIVACIDADE.md'};.",
                              str(AQUI / "app.py")], cwd=AQUI).returncode)

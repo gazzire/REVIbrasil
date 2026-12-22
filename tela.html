@@ -73,6 +73,8 @@ dialog::backdrop{background:#0007}
   <button data-tela="dicionario" disabled>Instruções e regras</button>
   <button data-tela="numeros" disabled>Números do livro</button>
   <button class="fim" id="bMaquina">IA deste computador</button>
+  <button id="bAprendido">O que ele aprendeu</button>
+  <button id="bTermos">Privacidade e termos</button>
   <button id="bTema">Claro / escuro</button>
 </nav>
 
@@ -118,6 +120,12 @@ dialog::backdrop{background:#0007}
 <dialog id="maquina"><h1>IA deste computador</h1><p id="analise" style="margin-top:10px;white-space:pre-wrap"></p>
   <p class="sub" style="margin-top:12px">Com a IA instalada no computador, o texto fica nesta máquina. IAs pela internet recebem o texto e, conforme a empresa e o plano, podem usá-lo para aprendizagem.</p>
   <div class="acoes"><button class="forte" id="bInstalar">Instalar</button><button onclick="maquina.close()">Fechar</button></div></dialog>
+<dialog id="termos" style="width:min(760px,94vw)"><h1>Termos de uso e privacidade</h1>
+  <div id="textoTermos" style="white-space:pre-wrap;max-height:55vh;overflow:auto;margin-top:12px;padding:12px;border:1px solid var(--linha);border-radius:8px"></div>
+  <div class="acoes"><button class="forte" id="bAceito">Li e aceito</button><button id="bNao">Não aceito (fechar o programa)</button><button id="bFecharTermos">Fechar</button></div></dialog>
+<dialog id="aprendido"><h1>O que ele aprendeu</h1><p class="sub">O que você recusa duas vezes deixa de ser mostrado. Fica só neste computador.</p>
+  <div id="itens" style="max-height:50vh;overflow:auto;margin-top:12px"></div>
+  <div class="acoes"><button id="bEsquecerTudo">Apagar tudo</button><button onclick="aprendido.close()">Fechar</button></div></dialog>
 <div id="aviso"></div>
 
 <script>
@@ -153,9 +161,39 @@ async function biblioteca() {
     const pct = l.total ? Math.round(l.resolvidos * 100 / l.total) : 100;
     return el("div", {class: "bloco clicavel", onclick: async () => mostrar(await api("livro", l.id))},
       el("b", {}, l.nome), el("div", {class: "barra"}, el("i", {style: `width:${pct}%`})),
-      el("small", {class: "sub"}, `${l.resolvidos} de ${l.total} resolvidos · ${l.criado.slice(8,10)}/${l.criado.slice(5,7)}/${l.criado.slice(0,4)}`));
+      el("small", {class: "sub"}, `${l.resolvidos} de ${l.total} resolvidos · ${l.criado.slice(8,10)}/${l.criado.slice(5,7)}/${l.criado.slice(0,4)}`),
+      el("div", {class: "acoes"}, el("button", {onclick: e => excluirLivro(e, l)}, "Excluir")));
   }) : [el("p", {class: "sub"}, "Nenhum livro ainda.")]));
 }
+async function excluirLivro(e, l) {
+  e.stopPropagation();
+  if (!confirm(`Excluir “${l.nome}” do REVIbrasil?\n\nA cópia guardada, as decisões e o dicionário deste livro serão apagados e não voltam.\nO seu arquivo original e os arquivos já exportados continuam onde estão.`)) return;
+  await api("excluir", l.id);
+  if (livro && livro.id === l.id) { iaLigada = false; livro = null; document.querySelectorAll('nav [data-tela]:not([data-tela="biblioteca"])').forEach(b => b.disabled = true); }
+  biblioteca();
+}
+async function mostrarAprendido(lista) {
+  $("#itens").replaceChildren(...(lista.length ? lista.map(x => el("div", {class: "chave", style: "display:flex;gap:10px;align-items:center;padding:6px 0"},
+    el("b", {}, x.trecho), el("small", {class: "sub", style: "margin-left:auto"}, `recusado ${x.nao} · aceito ${x.sim}`),
+    el("button", {onclick: async () => mostrarAprendido(await api("esquecer", x.chave))}, "Esquecer"))) : [el("p", {class: "sub"}, "Nada aprendido ainda.")]));
+  if (!$("#aprendido").open) $("#aprendido").showModal();
+}
+async function reabrir() { if (livro) { livro = await api("livro", livro.id); desenhar(); } }
+async function abrirTermos(sempre) {
+  const t = await api("termos");
+  if (t.aceito && !sempre) return;
+  $("#textoTermos").textContent = t.texto;
+  $("#bAceito").hidden = $("#bNao").hidden = t.aceito; $("#bFecharTermos").hidden = !t.aceito;
+  $("#termos").showModal();
+}
+$("#termos").addEventListener("cancel", e => { if (!$("#bAceito").hidden) e.preventDefault(); });
+$("#bAceito").onclick = async () => { await api("aceitar_termos"); $("#termos").close(); };
+$("#bNao").onclick = () => api("sair");
+$("#bFecharTermos").onclick = () => $("#termos").close();
+$("#bTermos").onclick = () => abrirTermos(true);
+$("#bAprendido").onclick = async () => mostrarAprendido(await api("aprendizado"));
+$("#bEsquecerTudo").onclick = async () => { if (confirm("Apagar tudo o que o programa aprendeu?")) mostrarAprendido(await api("esquecer", null)); };
+$("#aprendido").addEventListener("close", reabrir);
 function mostrar(novo) {
   if (!novo) return;
   livro = novo; if (!novo.motor) aviso("O corretor de gramática não está disponível: só as regras do REVIbrasil foram usadas."); filtro = "aberto"; foco = visiveis()[0]?.id || null;
@@ -354,7 +392,7 @@ $("#bCopiar").onclick = () => {
 };
 $("#bTema").onclick = () => document.body.classList.toggle("escuro");
 document.querySelector('nav [data-tela="biblioteca"]').classList.add("ativo");
-window.addEventListener("pywebviewready", biblioteca);
+window.addEventListener("pywebviewready", async () => { await biblioteca(); await abrirTermos(false); });
 </script>
 </body>
 </html>

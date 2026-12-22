@@ -10,6 +10,7 @@ AppVersion={#Versao}
 DefaultDirName={localappdata}\Programs\REVIbrasil
 PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
+LicenseFile=TERMOS-DE-USO.md
 ArchitecturesAllowed=x64compatible
 OutputDir=saida
 OutputBaseFilename=REVIbrasil-instalar

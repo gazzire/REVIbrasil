@@ -18,6 +18,7 @@ Não há conta, cadastro, publicidade, rastreador nem estatística de uso do REV
 ## 3. O que fica guardado, e onde
 Na pasta `Documentos\REVIbrasil`:
 - uma **cópia do arquivo** que você abriu e o texto extraído dele;
+- o registro de que você aceitou os termos, com data;
 - suas decisões, o dicionário, as regras desligadas e as instruções de cada livro;
 - o que o corretor e a IA apontaram;
 - o **aprendizado** (`aprendizado.json`): as sugestões que você aceitou ou recusou, com o trecho apontado. Ele **vale para todos os livros**.
@@ -27,7 +28,7 @@ Os arquivos exportados e os relatórios ficam na pasta que você escolher, e tam
 Se uma dessas pastas for sincronizada por um serviço de nuvem (OneDrive, Google Drive e semelhantes), esse serviço receberá os arquivos, pelas regras dele.
 
 ## 4. Aprendizado
-O que você recusa duas vezes deixa de ser mostrado. Isso fica só no seu computador, não treina modelo de inteligência artificial e pode ser desfeito na própria sugestão. Para apagar tudo, apague o arquivo `aprendizado.json`.
+O que você recusa duas vezes deixa de ser mostrado. Isso fica só no seu computador, não treina modelo de inteligência artificial e pode ser desfeito na própria sugestão. Na tela “O que ele aprendeu” você vê a lista, apaga um item ou apaga tudo.
 
 ## 5. Quando a internet é usada
 - **Ao instalar a IA**, se você clicar em "Instalar": o programa baixa o Ollama (pelo instalador do Windows) e o modelo. Os servidores desses serviços veem dados comuns de conexão, como o endereço de rede. O livro não é enviado.
@@ -40,7 +41,7 @@ O que você recusa duas vezes deixa de ser mostrado. Isso fica só no seu comput
 Não vendemos, não cedemos e não compartilhamos dados, porque não os recebemos.
 
 ## 8. Guarda e exclusão
-Os dados ficam enquanto você quiser. Para apagar, apague a pasta `Documentos\REVIbrasil` (ou a pasta do livro dentro de `livros`) e os arquivos que exportou. Desinstalar o programa não apaga essa pasta. A cópia de segurança é sua responsabilidade.
+Os dados ficam enquanto você quiser. O botão “Excluir” do livro apaga a cópia guardada, o texto, as decisões e o dicionário dele. O aprendizado se apaga na tela própria. Seu arquivo original e os arquivos exportados continuam onde estão. Para apagar tudo de uma vez, apague a pasta `Documentos\REVIbrasil`. Desinstalar o programa não apaga essa pasta. A cópia de segurança é sua responsabilidade.
 
 ## 9. Segurança
 A proteção dos arquivos é a do seu computador: senha, disco protegido, antivírus e cuidado com quem o usa. Nenhum aparelho é livre de risco.

@@ -62,6 +62,33 @@ class Api:
         return nucleo.regra(ident, nome, ligada)
 
     @seguro
+    def termos(self):
+        textos = [(BASE / n).read_text(encoding="utf-8") for n in ("TERMOS-DE-USO.md", "PRIVACIDADE.md")]
+        return {"aceito": nucleo.aceitou_termos(), "texto": "\n\n".join(textos).replace("**", "").replace("#", "")}
+
+    @seguro
+    def aceitar_termos(self):
+        nucleo.aceitar_termos()
+        return True
+
+    @seguro
+    def sair(self):
+        self._janela.destroy()
+
+    @seguro
+    def excluir(self, ident):
+        nucleo.excluir(ident)
+        return True
+
+    @seguro
+    def aprendizado(self):
+        return nucleo.aprendizado()
+
+    @seguro
+    def esquecer(self, chave):
+        return nucleo.esquecer(chave)
+
+    @seguro
     def instrucoes(self, ident, texto):
         return nucleo.instrucoes(ident, texto)
 
@@ -115,7 +142,8 @@ def autoteste(janela, saida):
                 break
             time.sleep(0.2)
         corretor = janela.evaluate_js("!!(livro && livro.motor)")
-        Path(saida).write_text(f"cartoes={n} corretor={corretor}", encoding="utf-8")
+        termos = janela.evaluate_js("document.querySelector('#termos').open && document.querySelector('#textoTermos').textContent.length > 1000")
+        Path(saida).write_text(f"cartoes={n} corretor={corretor} termos={termos}", encoding="utf-8")
     except Exception as e:
         Path(saida).write_text(f"erro={e}", encoding="utf-8")
     finally:

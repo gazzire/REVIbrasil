@@ -198,6 +198,38 @@ def _mudar(ident, funcao):
     return analisar(ident)
 
 
+VERSAO_TERMOS = "1.0"
+
+
+def aceitou_termos():
+    return _ler_json(raiz_dados() / "aceite.json", {}).get("versao") == VERSAO_TERMOS
+
+
+def aceitar_termos():
+    _salvar(raiz_dados() / "aceite.json", {"versao": VERSAO_TERMOS, "data": datetime.now().isoformat(timespec="seconds")})
+
+
+def excluir(ident):
+    """Apaga o livro guardado pelo programa. O arquivo original do usuário e os exportados ficam."""
+    shutil.rmtree(pasta(ident))
+    _revisao.cache_clear()
+
+
+def aprendizado():
+    return [{"chave": k, "trecho": k.split("|", 1)[1], **v} for k, v in sorted(_aprendido().items())]
+
+
+def esquecer(chave=None):
+    """Apaga um item aprendido, ou todos."""
+    itens = _aprendido()
+    if chave is None:
+        itens = {}
+    else:
+        itens.pop(chave, None)
+    _salvar(raiz_dados() / "aprendizado.json", itens)
+    return aprendizado()
+
+
 def decidir(ident, ids, status, depois=None):
     antes = {a["id"]: a for a in analisar(ident)["achados"]}
     aprendido = _aprendido()
