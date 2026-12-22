@@ -163,7 +163,7 @@ def main():
     teste = sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "--autoteste" else None
     api = Api()
     janela = webview.create_window("REVIbrasil", html=(BASE / "tela.html").read_text(encoding="utf-8"), js_api=api,
-                                   width=1360, height=840, min_size=(1000, 640), hidden=bool(teste))
+                                   width=1360, height=840, min_size=(1000, 640), maximized=not teste, hidden=bool(teste))
     api._janela = janela
     if teste:
         webview.start(autoteste, (janela, teste))
