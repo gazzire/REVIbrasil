@@ -2,7 +2,7 @@
 
 Versão 1.1 · 22 de dezembro de 2026 · Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e demais leis brasileiras.
 
-Responsável: **[nome ou empresa]** · Contato: **[e-mail]**
+Responsável: **André Gazire** (@andre.gazire) · Contato: **gazzire@gmail.com**
 
 ## 1. O princípio
 O seu texto é seu e fica no seu computador. A revisão normal não envia o livro para a internet; só a IA paga, se você ligar e mandar um trecho. Nós não recebemos, não vemos e não usamos o que você revisa.

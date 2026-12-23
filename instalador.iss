@@ -24,6 +24,7 @@ Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 [Files]
 Source: "dist\REVIbrasil.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "CREDITOS.md"; DestDir: "{app}"
+Source: "LICENSE"; DestDir: "{app}"
 Source: "motor\LanguageTool-6.6\*"; DestDir: "{app}\motor\LanguageTool-6.6"; Flags: recursesubdirs createallsubdirs
 Source: "motor\java\*"; DestDir: "{app}\motor\java"; Flags: recursesubdirs createallsubdirs
 

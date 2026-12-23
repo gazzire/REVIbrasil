@@ -2,7 +2,7 @@
 
 Versão 1.1 · 22 de dezembro de 2026
 
-Responsável: **[nome ou empresa]** · Contato: **[e-mail]**
+Responsável: **André Gazire** (@andre.gazire) · Contato: **gazzire@gmail.com**
 
 ## 1. Aceite
 Ao instalar ou usar o REVIbrasil, você aceita estes termos e a Política de Privacidade. O aceite fica registrado, com data, no seu computador. Se não concordar, não use. É preciso ter capacidade legal para contratar.
@@ -20,7 +20,7 @@ Ajuda a revisar livros e textos em português do Brasil: aponta, explica e suger
 Os textos continuam sendo seus, ou de quem é o autor. Não adquirimos direito nenhum sobre eles nem sobre o resultado da revisão. Você declara ter autorização para revisar o que abrir no programa.
 
 ## 5. Uso permitido
-Você pode usar o programa em trabalho pessoal ou profissional, inclusive em livros de clientes. Não use para violar direitos autorais, sigilo ou a lei, nem se apresente como autor do programa.
+Você pode usar o programa em trabalho pessoal ou profissional, inclusive em livros de clientes. Não use para violar direitos autorais, sigilo ou a lei, nem se apresente como autor do programa. O REVIbrasil é código aberto sob a licença GNU AGPL 3.0 (arquivo LICENSE), e estes termos não diminuem os direitos que ela dá sobre o código.
 
 ## 6. Programas de terceiros
 O REVIbrasil usa componentes com licenças próprias, que prevalecem sobre estes termos no que se refere a cada um:

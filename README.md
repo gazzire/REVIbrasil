@@ -42,4 +42,11 @@ python gerar_exe.py
 
 O programa sai em `dist/REVIbrasil.exe`.
 
-Atenção antes de vender: o `pymupdf` usa licença AGPL (ou comercial paga).
+O `pymupdf` usa licença AGPL (ou comercial paga), por isso o REVIbrasil é distribuído sob a AGPL 3.0.
+
+## Autor e licença
+
+© 2026 André Gazire (André Luiz Gazire Maia) · @andre.gazire
+Desenvolvo o seu app: gazzire@gmail.com
+
+Código aberto sob a licença [GNU AGPL 3.0](LICENSE). Quem usar, copiar ou modificar precisa manter a autoria e publicar o código das modificações nas mesmas condições.
