@@ -32,7 +32,11 @@ CASOS = [
     ("Aquilo foi um divisor de águas.", ["divisor de águas"]),
     ("Ele usou o microondas.", ["microondas"]),
     ("Ao invés de sair, ficou.", ["Ao invés de"]),
+    ("A obra é um testemunho da fé.", ["um testemunho da"]),
+    ("Queremos alavancar as vendas.", ["alavancar as vendas"]),
     # Não marcar:
+    ("Ele tentou alavancar a pedra com um cabo.", []),
+    ("A testemunha deu o seu testemunho no tribunal.", []),
     ("Quando o mundo está dormindo, ela fica lendo.", []),
     ("Ele traz o pão para a mesa.", []),
     ("— Na verdade, a gente tá indo pra casa.", []),
