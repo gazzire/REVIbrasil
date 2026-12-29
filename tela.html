@@ -236,6 +236,8 @@ function desenhar() {
     {class: filtro === k ? "ativo" : "", onclick: () => { filtro = k; foco = visiveis()[0]?.id || null; desenhar(); }},
     `${nome} ${livro.achados.filter(a => casa(a, k)).length}`)));
 
+  const artificiais = new Set(livro.achados.filter(a => a.status === "aberto" && ["Vício de escrita","Originalidade","Concisão"].includes(a.familia)).map(a => a.par)).size;
+  if (!iaLigada) $("#bHumanizar").textContent = artificiais ? `Humanizar (${artificiais})` : "Humanizar";
   const rolagem = $("#texto").scrollTop;
   const porPar = {};
   for (const a of livro.achados) if (casa(a, filtro) || a.status === "aceito") (porPar[a.par] ||= []).push(a);

@@ -249,6 +249,16 @@ def _nomes(pars, conhecidas):
     return [a for lista in lugares.values() for a in lista]
 
 
+def marcas_de_ia(pars, achados):
+    """Quantos parágrafos têm vício de escrita em aberto. É um indício, não prova de autoria."""
+    total = sum(1 for p in pars if not p["titulo"] and p["texto"].strip())
+    com = len({a["par"] for a in achados if a["familia"] in ("Vício de escrita", "Originalidade", "Concisão")
+               and a.get("status", "aberto") == "aberto" and not pars[a["par"]]["titulo"]})
+    pct = round(com * 100 / total) if total else 0
+    grau = "poucas" if pct < 10 else "algumas" if pct < 30 else "muitas"
+    return f"{grau}: {com} de {total} parágrafos ({pct}%)"
+
+
 def estatisticas(pars):
     texto = "\n".join(p["texto"] for p in pars)
     palavras = PALAVRA.findall(texto)
