@@ -21,7 +21,7 @@ Revisor de livros em português do Brasil. Aplicativo para Windows que funciona 
 Usa o LanguageTool (LGPL), que roda no próprio computador. Coloque a pasta `LanguageTool-x.y` dentro de `motor/`, ao lado do programa, e tenha o Java 17 instalado.
 
 ## Limites atuais
-As regras ainda não passaram por revisor de português; as funções com IA não existem ainda.
+As regras ainda não passaram por revisor de português. As funções com IA são opcionais, só sugerem e podem errar.
 
 ## IA local (opcional)
 Botão “IA deste computador”: analisa a máquina, indica o modelo e instala com um clique. “Revisar com IA” usa o Ollama neste computador. É lenta, só sugere e pode errar.
