@@ -42,6 +42,10 @@ AVISOS = [
     ("Abertura de redação", "Comece pelo assunto.", [r"no cenário atual", r"na contemporaneidade", r"é inegável que"]),
     ("Tom de propaganda", "Mostre com um detalhe em vez de elogiar.", [
         r"no coração d[aeo]", r"cravad[oa] (?:em|no|na)", r"imperdível", r"deslumbrantes?", r"(?:rica|vasta) tapeçaria"]),
+    ("Palavra da moda de IA", "Soa a texto de máquina. Diga o fato com palavra comum.", [
+        r"um testemunho d[aeo]", r"jornada de (?:transformação|autoconhecimento|aprendizado)", r"potencializ(?:ar|a|am|ando)",
+        r"alavanc(?:ar|a|am|ando) (?:(?:o|a|os|as|seu|sua|seus|suas) )?(?:vendas|resultados|negócios|carreira|crescimento)",
+        r"em constante transformação", r"em conclusão"]),
     ("Preenchimento sem informação", "Se não se sabe, diga só isso ou corte.", [
         r"com base nas informações disponíveis", r"mantém um perfil (?:discreto|reservado)", r"longe dos holofotes"]),
 ]
