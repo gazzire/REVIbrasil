@@ -86,8 +86,8 @@ def _nu(s):
 
 
 def _fatos(s):
-    """Números e negações: a correção não pode mexer neles."""
-    return re.findall(r"\d+", s), len(re.findall(r"\b(?:nao|nunca|nem|jamais|nenhum|nenhuma|ninguem|nada)\b", _nu(s)))
+    """Números, links, e-mails e negações: a correção não pode mexer neles."""
+    return re.findall(r"\d+", s), re.findall(r"(?:https?://|www\.)[^\s)\]”]+|[\w.+-]+@[\w-]+(?:\.\w+)+", s), len(re.findall(r"\b(?:nao|nunca|nem|jamais|nenhum|nenhuma|ninguem|nada)\b", _nu(s)))
 
 
 def comparar(antigo, novo):
