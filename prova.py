@@ -1,7 +1,7 @@
 """Prova: texto com erros plantados. Mostra achado, perdido e falso positivo."""
 import sys
 
-from revisora import palavra, regras
+from revisora import ia, palavra, regras
 
 # (parágrafo, trechos que DEVEM ser marcados)
 CASOS = [
@@ -69,7 +69,13 @@ def main():
     trocas = [a for a in achados if a["depois"] is not None]
     saida, falhas = palavra.gravar(dados, trocas)
     print(f"Word: {len(trocas) - len(falhas)} trocas marcadas, {len(falhas)} não aplicadas (sobrepostas)")
-    return 0 if achou == total and not falsos else 1
+    base = "Vale ressaltar que o guia está em www.exemplo.com.br e o contato é ana@exemplo.com."
+    travas = [ia.confiavel(base, "O guia está em www.exemplo.com.br e o contato é ana@exemplo.com."),
+              not ia.confiavel(base, "O guia está em www.exemplos.com.br e o contato é ana@exemplo.com."),
+              not ia.confiavel(base, "O guia está no site e o contato é ana@exemplo.com.")]
+    print(f"Reescrita preserva links e e-mails: {sum(travas)}/{len(travas)}")
+
+    return 0 if achou == total and not falsos and all(travas) else 1
 
 
 if __name__ == "__main__":
