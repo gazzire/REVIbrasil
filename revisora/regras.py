@@ -132,6 +132,28 @@ def frases(texto):
             yield m
 
 
+def _ritmo(texto, i, add):
+    """Cadência de máquina: frases do mesmo tamanho ou que começam sempre igual."""
+    partes = [(f, PALAVRA.findall(f.group())) for f in frases(texto)]
+    partes = [(f, p) for f, p in partes if p]
+
+    def marcar(f, ident, titulo, explicacao):
+        m = PALAVRA.search(texto, f.start())
+        add(i, m.start(), m.end(), None, ident, "estilo", "Vício de escrita", "alerta", titulo, explicacao)
+
+    tamanhos = [len(p) for _, p in partes]
+    if len(tamanhos) >= 5:
+        media = sum(tamanhos) / len(tamanhos)
+        desvio = (sum((t - media) ** 2 for t in tamanhos) / len(tamanhos)) ** .5
+        if media >= 6 and desvio / media < .15:
+            marcar(partes[0][0], "ritmo", "Frases todas do mesmo tamanho", f"São {len(tamanhos)} frases de cerca de {round(media)} palavras. Alterne curtas e longas.")
+    for k in range(2, len(partes)):
+        inicios = {partes[j][1][0].lower() for j in (k - 2, k - 1, k)}
+        if len(inicios) == 1:
+            marcar(partes[k][0], "comecos", "Três frases começam igual", "Veja se a repetição é de propósito. Se não for, varie o começo.")
+            break
+
+
 def revisar(pars, dicionario=()):
     conhecidas = {d.lower() for d in dicionario}
     achados = []
@@ -177,6 +199,7 @@ def revisar(pars, dicionario=()):
                        and len(w.group()) > 4 and w.group().lower() not in NAO_GERUNDIO]
                 for w in ger[2:]:
                     add(i, w.start(), w.end(), None, "gerundios", "estilo", "Força", "alerta", "Muito gerúndio", "Há três ou mais na mesma frase.")
+            _ritmo(texto, i, add)
             vistas = {}
             mentes = []
             for k, m in enumerate(PALAVRA.finditer(texto)):

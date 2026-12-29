@@ -17,7 +17,7 @@ from .windows import converter_word
 FORMATOS = (".doc", ".docx", ".pdf", ".indd", ".idml")
 
 VAZIO = {"decisoes": {}, "ignorados": [], "dicionario": [], "desativadas": [], "instrucoes": ""}
-SEM_APRENDIZADO = {"frase_longa", "sem_ponto", "nome", "humanizar", "nuvem"}
+SEM_APRENDIZADO = {"frase_longa", "sem_ponto", "nome", "humanizar", "nuvem", "ritmo", "comecos"}
 FAMILIAS_VICIO = {"Vício de escrita", "Originalidade", "Concisão"}
 
 

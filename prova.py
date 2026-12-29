@@ -34,7 +34,10 @@ CASOS = [
     ("Ao invés de sair, ficou.", ["Ao invés de"]),
     ("A obra é um testemunho da fé.", ["um testemunho da"]),
     ("Queremos alavancar as vendas.", ["alavancar as vendas"]),
+    ("O time abriu a reunião bem cedo. O chefe leu a pauta em voz. A equipe ouviu tudo com muita calma. O grupo votou a proposta sem pressa. A sala ficou vazia antes do almoço.", ["O"]),
+    ("Ela abriu a porta. Ela olhou a rua. Ela voltou correndo.", ["Ela"]),
     # Não marcar:
+    ("Choveu. O menino correu até a varanda para ver a água descer pela calha velha. Riu. A mãe chamou da cozinha, sem pressa nenhuma. Ele fingiu não ouvir.", []),
     ("Ele tentou alavancar a pedra com um cabo.", []),
     ("A testemunha deu o seu testemunho no tribunal.", []),
     ("Quando o mundo está dormindo, ela fica lendo.", []),
