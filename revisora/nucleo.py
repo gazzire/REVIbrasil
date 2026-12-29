@@ -242,7 +242,7 @@ def analisar(ident):
     _salvar(d / "info.json", info)
     for t in tipos.values():
         t["ligada"] = t["regra"] not in estado["desativadas"]
-    return {"id": ident, "formato": info.get("formato", ".docx"), "nome": info["nome"], "paragrafos": pars, "achados": achados, "estatisticas": stats,
+    return {"id": ident, "formato": info.get("formato", ".docx"), "nome": info["nome"], "paragrafos": pars, "achados": achados, "estatisticas": {**stats, "Marcas de texto artificial": regras.marcas_de_ia(pars, achados)},
             "nota": max(0, 100 - round(peso * 100 / max(stats["Palavras"], 100))), "motor": (d / "motor.json").exists(), "ia_feitos": list(map(int, feitos)),
             "dicionario": estado["dicionario"], "instrucoes": estado["instrucoes"], "regras": sorted(tipos.values(), key=lambda t: (t["familia"], t["titulo"]))}
 

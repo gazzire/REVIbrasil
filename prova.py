@@ -82,6 +82,10 @@ def main():
               not ia.confiavel(base, "O guia está no site e o contato é ana@exemplo.com.")]
     print(f"Reescrita preserva links e e-mails: {sum(travas)}/{len(travas)}")
 
+    medida = regras.marcas_de_ia(pars[:4], [dict(par=1, familia="Vício de escrita")])
+    travas.append(medida == "muitas: 1 de 3 parágrafos (33%)")
+    print("Medidor:", medida)
+
     return 0 if achou == total and not falsos and all(travas) else 1
 
 
