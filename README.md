@@ -4,6 +4,10 @@
 
 Revisor de livros em português do Brasil. Aplicativo para Windows que funciona sem internet.
 
+## Baixar
+
+[Baixar o instalador para Windows](https://github.com/gazzire/REVIbrasil/releases/latest/download/REVIbrasil-instalar.exe) (todas as versões em [Releases](https://github.com/gazzire/REVIbrasil/releases)).
+
 - Entrada: Word (.doc, .docx), PDF (com OCR do Windows para página escaneada), InDesign (.indd, .idml) ou texto colado.
 - Saída à escolha: Doc (padrão), Word, PDF e, para InDesign, novo .indd.
 - `.doc` precisa do Word instalado; InDesign precisa do InDesign instalado.
